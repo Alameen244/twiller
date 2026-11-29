@@ -17,15 +17,12 @@ const OTP_FAIL_MESSAGES = {
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
 };
 
-// The email comes from the verified Firebase token. Without it we must not query,
-// because an undefined email would match any user.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
 };
 
-// "ab****@gmail.com"
 const maskEmail = (email) => {
   const [name, domain] = email.split('@');
   return `${name.slice(0, 2)}${'*'.repeat(Math.max(name.length - 2, 1))}@${domain}`;
@@ -41,7 +38,6 @@ const sendLoginOtp = async (user) => {
   });
 };
 
-// The frontend calls this right after Firebase sign-in succeeds.
 export const startLoginSession = async (req, res) => {
   try {
     const user = await findUserFromToken(req);
@@ -54,7 +50,6 @@ export const startLoginSession = async (req, res) => {
       req.body?.deviceType,
     );
 
-    // Rule: mobile logins are allowed only between 10:00 AM and 1:00 PM IST.
     if (info.deviceType === 'mobile' && !isWithinTimeWindow(TIME_WINDOWS.MOBILE_LOGIN)) {
       await LoginHistory.create({
         user: user._id,
@@ -65,7 +60,6 @@ export const startLoginSession = async (req, res) => {
       return res.status(403).json({ code: 'MOBILE_LOGIN_WINDOW', message: MOBILE_WINDOW_MESSAGE });
     }
 
-    // Rule: Chrome needs an email OTP, Microsoft browsers (and others) log in directly.
     const needsOtp = browserFamily === 'chrome';
     const session = await LoginHistory.create({
       user: user._id,
@@ -78,7 +72,7 @@ export const startLoginSession = async (req, res) => {
     try {
       await sendLoginOtp(user);
     } catch (err) {
-      await session.deleteOne(); // no OTP went out, so there is no login attempt to keep
+      await session.deleteOne();
       throw err;
     }
     return res
@@ -150,7 +144,6 @@ export const resendLoginOtp = async (req, res) => {
   }
 };
 
-// Only the owner can read this (IP addresses are private).
 export const getLoginHistory = async (req, res) => {
   try {
     const user = await findUserFromToken(req);

@@ -54,7 +54,7 @@ export default function SettingsPage() {
   useEffect(() => {
     getMySubscriptionApi()
       .then(setSubscription)
-      .catch(() => {}); // keep the default description if it fails
+      .catch(() => {});
   }, []);
 
   return (

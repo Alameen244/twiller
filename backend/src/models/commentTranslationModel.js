@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 
-// One cached translation per comment per target language. Comments cannot be edited, so cache stays valid.
 const CommentTranslationSchema = new mongoose.Schema({
   comment: { type: mongoose.Schema.Types.ObjectId, ref: "Comment", required: true },
   language: { type: String, required: true },

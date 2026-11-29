@@ -3,16 +3,15 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { translateTweetsApi } from "../Apis/tweetApi";
 
-const CHUNK = 25; // same limit as the backend
-const WAIT_MS = 600; // collect tweets that scroll into view, then send ONE request
-const SLOW_TRANSLATION_MS = 4000; // show notice only if Gemini/server is noticeably slow
+const CHUNK = 25;
+const WAIT_MS = 600;
+const SLOW_TRANSLATION_MS = 4000;
 const DELAY_TOAST_KEY = "twitter-translation-delay-lang";
 
 export const clearTranslationDelayNotice = () => {
   try {
     sessionStorage.removeItem(DELAY_TOAST_KEY);
   } catch {
-    /* ignore storage errors */
   }
 };
 
@@ -28,20 +27,16 @@ const markNotifiedForLang = (lang) => {
   try {
     sessionStorage.setItem(DELAY_TOAST_KEY, lang);
   } catch {
-    /* ignore storage errors */
   }
 };
 
-// Translates only the tweets the user has actually seen, in batches.
-// Usage: const { translations, markVisible } = useTweetTranslations();
-// Failures are silent: the tweet simply stays in its original language.
 export default function useTweetTranslations() {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
   const [store, setStore] = useState({ language, map: {} });
-  const seen = useRef(new Set()); // every tweet id that has been on screen
-  const asked = useRef(new Set()); // ids already requested for askedLang
+  const seen = useRef(new Set());
+  const asked = useRef(new Set());
   const askedLang = useRef(language);
   const langRef = useRef(language);
   const timer = useRef(null);
@@ -73,13 +68,12 @@ export default function useTweetTranslations() {
       for (let i = 0; i < todo.length; i += CHUNK) {
         try {
           const res = await translateTweetsApi(todo.slice(i, i + CHUNK));
-          if (langRef.current !== lang || res.language !== lang) return; // language changed meanwhile
+          if (langRef.current !== lang || res.language !== lang) return;
           setStore((prev) => ({
             language: lang,
             map: { ...(prev.language === lang ? prev.map : {}), ...res.translations },
           }));
         } catch {
-          // keep the original text
         }
       }
     } finally {
@@ -100,7 +94,6 @@ export default function useTweetTranslations() {
     [schedule],
   );
 
-  // New language: translate everything already on screen again.
   useEffect(() => {
     langRef.current = language;
     clearTimeout(slowTimer.current);

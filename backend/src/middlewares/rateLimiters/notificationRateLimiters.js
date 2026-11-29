@@ -1,6 +1,5 @@
 import rateLimit from 'express-rate-limit';
 
-// Reads: the frontend polls every ~20 s per open tab, so this is generous.
 export const notificationReadLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 60,
@@ -12,7 +11,6 @@ export const notificationReadLimiter = rateLimit({
     }
 });
 
-// Writes: mark all read, change preference.
 export const notificationWriteLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 20,

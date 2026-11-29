@@ -23,9 +23,6 @@ const OTP_EMAIL_CONFIG = {
   },
 };
 
-/**
- * Builds a Twitter / X styled HTML template for OTP verification emails.
- */
 const buildOtpHtml = ({ otp, validMinutes, heading, reason }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -125,9 +122,6 @@ const buildOtpText = ({ otp, validMinutes, reason }) =>
     'If you did not request this, you can safely ignore this email.',
   ].join('\n');
 
-/**
- * Returns formatted { subject, html, text } for general OTP purposes (login, audio upload, language change).
- */
 export const renderOtpEmail = ({ otp, validMinutes, purpose }) => {
   const config = OTP_EMAIL_CONFIG[purpose];
   if (!config) throw new Error('UNKNOWN_OTP_PURPOSE');
@@ -148,9 +142,6 @@ export const renderOtpEmail = ({ otp, validMinutes, purpose }) => {
   };
 };
 
-/**
- * Returns formatted { subject, html, text } for password reset OTP.
- */
 export const renderPasswordResetOtpEmail = ({ otp, validMinutes }) => {
   const config = OTP_EMAIL_CONFIG[OTP_PURPOSES.PASSWORD_RESET];
 

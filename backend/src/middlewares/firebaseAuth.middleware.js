@@ -11,13 +11,11 @@ export const verifyFirebaseToken = async (req, res, next) => {
   }
 };
 
-// Attaches req.firebaseUser when a valid token is sent; otherwise continues as anonymous.
 export const optionalFirebaseToken = async (req, _res, next) => {
   try {
     const token = req.headers.authorization?.split("Bearer ")[1];
     if (token) req.firebaseUser = await adminAuth.verifyIdToken(token);
   } catch {
-    /* invalid token -> treat as anonymous */
   }
   next();
 };

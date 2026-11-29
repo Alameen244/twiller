@@ -70,7 +70,6 @@ export default function FeedPage() {
         onPostingEnd={() => setPendingTweet(null)}
       />
 
-      {/* Professional non-heavy animated posting card */}
       {pendingTweet && (
         <Box
           data-component="pending-tweet-card"

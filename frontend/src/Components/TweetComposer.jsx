@@ -43,7 +43,6 @@ export default function TweetComposer({ onTweetPosted, onPostingStart, onPosting
     [busy, setBusy] = useState(false),
     [uploading, setUploading] = useState(false);
 
-  // Cleanup blob URLs on unmount
   useEffect(() => {
     return () => {
       if (imagePreview && imagePreview.startsWith("blob:")) {
@@ -94,7 +93,6 @@ export default function TweetComposer({ onTweetPosted, onPostingStart, onPosting
       onPostingStart({ content: textToPost, image: imagePreviewToPost || imageToPost });
     }
 
-    // Reset inputs immediately for an instantaneous, responsive experience
     setContent("");
     setImage("");
     setImagePreview("");
@@ -106,22 +104,19 @@ export default function TweetComposer({ onTweetPosted, onPostingStart, onPosting
         image: imageToPost,
       });
       onTweetPosted(tweetData);
-      setUsageRefresh((n) => n + 1); // update the usage ring
+      setUsageRefresh((n) => n + 1);
 
-      // Cleanup blob URL after successful post
       if (imagePreviewToPost && imagePreviewToPost.startsWith("blob:")) {
         URL.revokeObjectURL(imagePreviewToPost);
       }
     } catch (err) {
       console.error(err);
-      // Restore user's draft on failure so work is never lost
       setContent(textToPost);
       setImage(imageToPost);
       setImagePreview(imagePreviewToPost);
 
       const data = err.response?.data;
       if (data?.code === "TWEET_LIMIT_REACHED") {
-        // Clicking the toast opens the Premium modal.
         toast.error(t("composer.limitReached"), {
           onClick: () => navigate("/plans"),
           autoClose: 8000,
@@ -153,7 +148,7 @@ export default function TweetComposer({ onTweetPosted, onPostingStart, onPosting
     } catch (err) {
       console.error("Image upload failed:", err);
       setImagePreview("");
-      URL.revokeObjectURL(blobUrl); // Clean up blob URL
+      URL.revokeObjectURL(blobUrl);
       toast.error(err?.response?.data?.message || "Failed to upload image. Please try again.");
     } finally {
       setUploading(false);
@@ -161,7 +156,6 @@ export default function TweetComposer({ onTweetPosted, onPostingStart, onPosting
     }
   };
 
-  // An audio tweet was posted from the dialog: show it in the feed and refresh the usage ring.
   const handleAudioPosted = (tweet) => {
     onTweetPosted(tweet);
     setUsageRefresh((n) => n + 1);

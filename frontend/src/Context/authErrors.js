@@ -1,23 +1,19 @@
 import i18n from "../i18n";
 
 const ERROR_KEYS = {
-  // ── Login ──
   "auth/invalid-credential": "invalidCredential",
   "auth/wrong-password": "wrongPassword",
   "auth/user-not-found": "userNotFound",
   "auth/invalid-email": "invalidEmail",
   "auth/user-disabled": "userDisabled",
 
-  // ── Signup ──
   "auth/email-already-in-use": "emailInUse",
   "auth/weak-password": "weakPassword",
   "auth/operation-not-allowed": "operationNotAllowed",
 
-  // ── Rate-limiting / network ──
   "auth/too-many-requests": "tooManyRequests",
   "auth/network-request-failed": "networkFailed",
 
-  // ── Popup / OAuth ──
   "auth/popup-closed-by-user": "popupClosed",
   "auth/popup-blocked": "popupBlocked",
   "auth/cancelled-popup-request": "popupCancelled",

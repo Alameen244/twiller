@@ -7,8 +7,6 @@ export const requestAudioOtpApi = () =>
 export const verifyAudioOtpApi = (code) =>
   axiosInstance.post(endpoints.audioOtpVerify, { code }).then((r) => r.data);
 
-// Sends the audio as multipart/form-data (field "audio" + optional text "content").
-// onProgress receives 0-100 for the browser -> our server part only.
 export const uploadAudioTweetApi = ({ file, content, onProgress, signal }) => {
   const formData = new FormData();
   formData.append("audio", file);
@@ -17,7 +15,7 @@ export const uploadAudioTweetApi = ({ file, content, onProgress, signal }) => {
   return axiosInstance
     .post(endpoints.audioTweet, formData, {
       headers: { "Content-Type": "multipart/form-data" },
-      timeout: 0, // large files on a slow connection must not time out
+      timeout: 0, // avoid timing out large uploads on slow connections
       signal,
       onUploadProgress: (event) => {
         if (onProgress && event.total) {
@@ -28,7 +26,6 @@ export const uploadAudioTweetApi = ({ file, content, onProgress, signal }) => {
     .then((r) => r.data);
 };
 
-// Turns any API error into { code, message } for toasts and the dialog.
 export const getAudioApiError = (error) => {
   const data = error?.response?.data;
   if (data?.message || data?.error) {

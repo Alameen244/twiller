@@ -95,7 +95,6 @@ export default function AuthModal({ open, onClose, initialMode = "login" }) {
           );
       onClose();
     } catch {
-      // Toast is already shown by AuthContext — nothing else needed here.
     }
   };
   return (

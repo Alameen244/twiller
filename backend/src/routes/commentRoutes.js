@@ -15,7 +15,7 @@ import {
 
 const router = express.Router();
 
-// Register static /translate before parameterized /:tweetid route
+// Keep /translate above /:tweetid
 router.post('/translate', verifyFirebaseToken, translationRateLimiter, translateComments);
 router.get('/:tweetid', commentReadLimiter, getCommentsByTweet);
 router.post('/:tweetid', verifyFirebaseToken, commentCreateLimiter, createComment);

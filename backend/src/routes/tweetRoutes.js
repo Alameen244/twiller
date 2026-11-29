@@ -21,14 +21,11 @@ const router = express.Router();
 router.post('/post', verifyFirebaseToken, tweetCreateLimiter, createTweet);
 router.get('/post', tweetReadLimiter, getAllTweets);
 
-// Post translation: one batched call for all visible tweets, cached in MongoDB
 router.post('/translate', verifyFirebaseToken, translationRateLimiter, translateTweets);
 
-// Audio tweet: email OTP before any upload
 router.post('/audio/otp/request', verifyFirebaseToken, emailOtpRateLimiter, requestAudioOtp);
 router.post('/audio/otp/verify', verifyFirebaseToken, otpVerifyLimiter, verifyAudioOtp);
 
-// Audio tweet: window + grant check, then receive the file, then create the tweet
 router.post('/audio', verifyFirebaseToken, audioUploadLimiter, precheckAudioUpload, uploadAudioSingle, createAudioTweet);
 
 router.post('/like/:tweetid', tweetEngagementLimiter, likeTweet);

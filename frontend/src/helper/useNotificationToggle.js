@@ -4,7 +4,6 @@ import { toast } from "react-toastify";
 import { useNotifications } from "../Context/NotificationContext";
 import { requestNotificationPermission } from "./browserNotification";
 
-// Shared by the Profile page and the Settings page, so both always behave the same.
 export default function useNotificationToggle() {
   const { t } = useTranslation();
   const { enabled, isLoaded, setNotificationsEnabled } = useNotifications();
@@ -16,8 +15,7 @@ export default function useNotificationToggle() {
     setBusy(true);
     try {
       if (next) {
-        // Asked first, straight from the click, because browsers ignore prompts
-        // that are not tied to a user action. Never throws.
+        // Request permission right inside the click handler or browsers block it
         const permission = await requestNotificationPermission();
         if (permission !== "granted") toast.info(t("notifications.permissionBlocked"));
       }

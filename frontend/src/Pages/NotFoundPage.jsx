@@ -11,10 +11,6 @@ function formatAttemptedPath(rawPath) {
   return cleaned.length > 34 ? `${cleaned.slice(0, 31)}...` : cleaned;
 }
 
-/**
- * Animated single-viewport 404 page inspired by MotionSites' Agent Wave pattern
- * adapted to Twiller's pitch-black nocturnal palette and #1d9bf0 accent.
- */
 export default function NotFoundPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -61,7 +57,6 @@ export default function NotFoundPage() {
     return () => window.removeEventListener("keydown", handler);
   }, [navigate]);
 
-  // Release entrance transforms once finished (with two-rAF fallback if animations don't fire).
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;
@@ -96,7 +91,6 @@ export default function NotFoundPage() {
     };
   }, []);
 
-  // Pointer-only magnetic hover on the primary CTA wrapper (never moves hit-test origin).
   useEffect(() => {
     const wrapper = magneticRef.current;
     if (!wrapper) return undefined;

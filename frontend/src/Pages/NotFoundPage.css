@@ -69,7 +69,6 @@
   background-repeat: repeat;
 }
 
-/* Header */
 .tw-nf-header {
   position: relative;
   z-index: 10;
@@ -145,7 +144,6 @@
   justify-self: end;
 }
 
-/* Main Hero */
 .tw-nf-hero {
   position: relative;
   z-index: 6;
@@ -256,7 +254,6 @@
   display: inline-flex;
 }
 
-/* Liquid-glass Chrome & Frosted Pill Buttons */
 .tw-nf-btn {
   position: relative;
   isolation: isolate;
@@ -353,7 +350,6 @@
   transform: translateX(3px);
 }
 
-/* Telemetry Stats Footer */
 .tw-nf-stats {
   position: relative;
   z-index: 6;
@@ -399,7 +395,6 @@
   font-weight: 600;
 }
 
-/* Entrance choreography (rest state always visible) */
 .tw-nf-appear {
   opacity: 1;
   animation-duration: 0.65s;

@@ -11,12 +11,10 @@ if (!OTP_HMAC_SECRET) {
 export const OTP_TTL_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
 
-// The OTP is never stored in plain text, only this keyed hash.
-// The purpose is part of the hash, so a code for one purpose can't be used for another.
+// Include purpose in the hash so an OTP for one flow can't be reused for another
 const hashOtp = (userId, purpose, otp) =>
   crypto.createHmac('sha256', OTP_HMAC_SECRET).update(`${userId}:${purpose}:${otp}`).digest('hex');
 
-// Creates (or replaces) the user's OTP for this purpose and returns the plain 6-digit code to email.
 export const createEmailOtp = async (userId, purpose = OTP_PURPOSES.PASSWORD_RESET) => {
   const otp = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await EmailOtp.findOneAndUpdate(
@@ -32,9 +30,8 @@ export const createEmailOtp = async (userId, purpose = OTP_PURPOSES.PASSWORD_RES
   return otp;
 };
 
-// Returns { ok: true } or { ok: false, reason: 'invalid' | 'expired' | 'too_many_attempts' }.
 export const verifyEmailOtp = async (userId, otp, purpose = OTP_PURPOSES.PASSWORD_RESET) => {
-  // Count the attempt first, atomically, so parallel guesses can't beat the limit.
+  // Increment attempts atomically before checking the hash to block parallel brute-force
   const record = await EmailOtp.findOneAndUpdate(
     { user: userId, purpose, attempts: { $lt: MAX_ATTEMPTS } },
     { $inc: { attempts: 1 } },
@@ -56,6 +53,6 @@ export const verifyEmailOtp = async (userId, otp, purpose = OTP_PURPOSES.PASSWOR
   const matches = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
   if (!matches) return { ok: false, reason: 'invalid' };
 
-  await record.deleteOne(); // single use
+  await record.deleteOne();
   return { ok: true };
 };

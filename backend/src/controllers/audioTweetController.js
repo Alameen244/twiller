@@ -16,7 +16,6 @@ const AUTHOR_FIELDS = '-firebaseUid -phoneNumber -isPhoneVerified';
 const MAX_CAPTION_LENGTH = 280;
 const WINDOW_MESSAGE = `Audio tweets can be posted only between ${TIME_WINDOWS.AUDIO_UPLOAD.label}.`;
 
-// An error we want to show to the user with a specific status and code.
 class AudioTweetError extends Error {
   constructor(status, code, message, extra = {}) {
     super(message);
@@ -26,15 +25,13 @@ class AudioTweetError extends Error {
   }
 }
 
-// The email comes from the verified Firebase token. Without it we must not query,
-// because an undefined email would match any user.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
 };
 
-// Runs BEFORE multer, so a blocked request never makes the server receive up to 100 MB.
+// Runs before multer so blocked uploads don't stream 100 MB to disk
 export const precheckAudioUpload = async (req, res, next) => {
   try {
     if (!isWithinTimeWindow(TIME_WINDOWS.AUDIO_UPLOAD)) {
@@ -59,11 +56,10 @@ export const precheckAudioUpload = async (req, res, next) => {
   }
 };
 
-// POST /api/v1/tweets/audio  (multipart: field "audio" + optional text field "content")
 export const createAudioTweet = async (req, res) => {
   const filePath = req.file?.path;
   let slotReserved = false;
-  let uploaded = null; // Cloudinary response, kept so we can delete it if something fails later
+  let uploaded = null;
   const user = req.dbUser;
 
   try {
@@ -80,12 +76,11 @@ export const createAudioTweet = async (req, res) => {
       );
     }
 
-    // The window could have closed while the file was uploading to our server.
+    // Re-check in case the window closed mid-upload
     if (!isWithinTimeWindow(TIME_WINDOWS.AUDIO_UPLOAD)) {
       throw new AudioTweetError(403, 'AUDIO_WINDOW_CLOSED', WINDOW_MESSAGE);
     }
 
-    // Use up the OTP grant (atomic, single use).
     if (!(await consumeUploadGrant(user._id))) {
       throw new AudioTweetError(
         403,
@@ -94,7 +89,6 @@ export const createAudioTweet = async (req, res) => {
       );
     }
 
-    // Reserve one slot of the plan limit, exactly like a text tweet.
     const slot = await reserveTweetSlot(user._id, () =>
       Tweet.countDocuments({ author: user._id }),
     );
@@ -115,7 +109,7 @@ export const createAudioTweet = async (req, res) => {
       throw new AudioTweetError(502, 'AUDIO_UPLOAD_FAILED', 'Audio upload failed. Please try again.');
     }
 
-    // Trust Cloudinary's measured duration, not anything sent by the browser.
+    // Rely on Cloudinary's measured duration rather than client metadata
     const duration = Number(uploaded.duration);
     if (!Number.isFinite(duration) || duration <= 0) {
       throw new AudioTweetError(
@@ -143,14 +137,14 @@ export const createAudioTweet = async (req, res) => {
       },
     });
     await tweet.save();
-    uploaded = null; // saved, so it must NOT be deleted in the cleanup below
-    slotReserved = false; // the slot is now really used
+    uploaded = null;
+    slotReserved = false;
     await notifyKeywordTweet(tweet, user);
 
     await tweet.populate('author', AUTHOR_FIELDS);
     return res.status(201).json(tweet);
   } catch (err) {
-    // Undo everything that was done before the failure.
+    // Roll back Cloudinary upload and quota slot on failure
     if (uploaded) await deleteAudioFromCloudinary(uploaded.public_id);
     if (slotReserved) await releaseTweetSlot(user._id);
 
@@ -158,7 +152,7 @@ export const createAudioTweet = async (req, res) => {
       return res.status(err.status).json({
         code: err.code,
         message: err.message,
-        error: err.message, // same field the text-tweet errors use
+        error: err.message,
         ...err.extra,
       });
     }

@@ -1,11 +1,5 @@
 import { Avatar as MuiAvatar } from "@mui/material";
 
-/**
- * Custom Avatar component with Twiller styling
- * - Has predictable default dimensions and fallback styling
- * - Accepts sizing and border props without each caller reimplementing them
- * - Falls back to its children (usually the user's initial) when an image fails
- */
 export const Avatar = ({
   src,
   alt = "",
@@ -18,9 +12,7 @@ export const Avatar = ({
   imgProps,
   ...props
 }) => {
-  // Do not validate or rewrite this URL. Firebase/Google image URLs can be
-  // signed or use formats that a client-side URL filter may reject. MUI will
-  // show the children as its normal fallback if the browser cannot load it.
+  // Pass URL through directly so signed Firebase/Google avatar links aren't rejected
   const imageSrc = typeof src === "string" && src.trim() ? src.trim() : undefined;
 
   const border = borderColor
@@ -35,9 +27,7 @@ export const Avatar = ({
       src={imageSrc}
       alt={alt}
       {...props}
-      // Google's avatar CDN can return a fallback image unless the request
-      // omits the page referrer. Keep these as shared defaults so every
-      // avatar location makes the same image request.
+      // Google's avatar CDN needs referrer omitted or it may return a placeholder
       imgProps={{
         crossOrigin: "anonymous",
         referrerPolicy: "no-referrer",

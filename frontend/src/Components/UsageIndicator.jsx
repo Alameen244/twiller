@@ -17,7 +17,6 @@ import { getMySubscriptionApi } from "../Apis/subscriptionApi";
 
 const TRACK = "#2f3336";
 
-// Blue normally, yellow when 80% used, red when the limit is reached.
 const colorFor = (percent) => {
   if (percent >= 100) return "#f4212e";
   if (percent >= 80) return "#ffd400";
@@ -32,7 +31,6 @@ const formatDate = (iso, lang = "en") =>
     year: "numeric",
   });
 
-// A grey track with a coloured arc on top, optional content in the middle.
 function Ring({ size, thickness, percent, color, children }) {
   return (
     <Box
@@ -85,8 +83,6 @@ function Ring({ size, thickness, percent, color, children }) {
   );
 }
 
-// Small ring or badge button for the tweet composer. Click it to see tweet usage.
-// refreshKey: change it (e.g. after posting a tweet) to reload the numbers.
 export default function UsageIndicator({ refreshKey = 0 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -160,7 +156,7 @@ export default function UsageIndicator({ refreshKey = 0 }) {
             data-component="usage-button"
             onClick={(e) => {
               setAnchorEl(e.currentTarget);
-              load(); // always show fresh numbers when opened
+              load();
             }}
             sx={{
               p: 0.5,
@@ -204,7 +200,7 @@ export default function UsageIndicator({ refreshKey = 0 }) {
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
-        onClose={() => setAnchorEl(null)} // a click anywhere outside closes it
+        onClose={() => setAnchorEl(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         transformOrigin={{ vertical: "top", horizontal: "center" }}
         slotProps={{

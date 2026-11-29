@@ -18,12 +18,10 @@ const OTP_FAIL_MESSAGES = {
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
 };
 
-// Finds the user from the chosen method. Returns { user } or { status, message }.
 const resolveUser = async ({ method, email, phoneNumber }) => {
   if (method === 'email') {
     const value = String(email || '').trim();
     if (!EMAIL_FORMAT.test(value)) return { status: 400, message: 'Enter a valid email address' };
-    // collation strength 2 = case-insensitive match
     const user = await User.findOne({ email: value }).collation({ locale: 'en', strength: 2 });
     if (!user) return { status: 404, message: 'No account found with this email' };
     return { user };
@@ -38,7 +36,7 @@ const resolveUser = async ({ method, email, phoneNumber }) => {
   return { status: 400, message: 'Choose email or phone' };
 };
 
-// Passwords live in Firebase. Google-only accounts have no password to reset.
+// Google-only accounts have no password stored in Firebase
 const getPasswordAccount = async (user) => {
   try {
     const fbUser = await adminAuth.getUserByEmail(user.email);
@@ -68,7 +66,7 @@ export const forgotPasswordRequest = async (req, res) => {
     if (account.status)
       return res.status(account.status).json({ code: account.code, message: account.message });
 
-    // Read-only check. The limit is only consumed after a successful reset. 
+    // Read-only check; the daily slot is claimed only after OTP verification
     if (await PasswordReset.exists({ user: user._id, dayKey: getISTDayKey() }))
       return res.status(429).json({ code: 'DAILY_LIMIT', message: DAILY_LIMIT_MESSAGE });
 
@@ -103,8 +101,7 @@ export const forgotPasswordReset = async (req, res) => {
   try {
     const { method, code, newPassword } = body;
 
-    // Validate the password first: Twilio uses up a code once it is approved,
-    // so a bad password must not be discovered after the OTP check.
+    // Validate password before calling Twilio since an approved check consumes the code
     if (
       typeof newPassword !== 'string' ||
       newPassword.length < MIN_PASSWORD_LENGTH ||
@@ -130,7 +127,6 @@ export const forgotPasswordReset = async (req, res) => {
     if (await PasswordReset.exists({ user: user._id, dayKey }))
       return res.status(429).json({ code: 'DAILY_LIMIT', message: DAILY_LIMIT_MESSAGE });
 
-    // Verify the OTP
     if (method === 'email') {
       const result = await verifyEmailOtp(user._id, code);
       if (!result.ok) return res.status(400).json({ message: OTP_FAIL_MESSAGES[result.reason] });
@@ -140,7 +136,6 @@ export const forgotPasswordReset = async (req, res) => {
         return res.status(400).json({ message: 'That code is incorrect.' });
     }
 
-    // Claim today's slot atomically. The unique index {user, dayKey} rejects a second claim.
     try {
       await PasswordReset.create({ user: user._id, dayKey, method });
     } catch (err) {
@@ -149,7 +144,6 @@ export const forgotPasswordReset = async (req, res) => {
       throw err;
     }
 
-    // Set the new password in Firebase. If this fails, give the slot back.
     try {
       await adminAuth.updateUser(account.fbUser.uid, { password: newPassword });
     } catch (err) {
@@ -157,7 +151,6 @@ export const forgotPasswordReset = async (req, res) => {
       throw err;
     }
 
-    // Sign out old sessions. The password is already changed, so a failure here is only logged.
     try {
       await adminAuth.revokeRefreshTokens(account.fbUser.uid);
     } catch (err) {
@@ -168,7 +161,7 @@ export const forgotPasswordReset = async (req, res) => {
       message: 'Password reset successful. Please log in with your new password.',
     });
   } catch (err) {
-    // Twilio returns 404 when the code expired or was already used
+    // Twilio returns 404 for expired/used codes
     if (body.method === 'phone' && err.status === 404) {
       return res.status(400).json({ message: 'That code has expired. Request a new one.' });
     }

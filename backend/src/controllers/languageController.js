@@ -16,21 +16,17 @@ const OTP_FAIL_MESSAGES = {
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
 };
 
-// The email comes from the verified Firebase token. Without it we must not query,
-// because an undefined email would match any user.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
 };
 
-// "ab****@gmail.com"
 const maskEmail = (email) => {
   const [name, domain] = email.split('@');
   return `${name.slice(0, 2)}${'*'.repeat(Math.max(name.length - 2, 1))}@${domain}`;
 };
 
-// "+91******10"
 const maskPhone = (phone) => `${phone.slice(0, 3)}${'*'.repeat(Math.max(phone.length - 5, 1))}${phone.slice(-2)}`;
 
 const hasVerifiedPhone = (user) => Boolean(user.isPhoneVerified && user.phoneNumber);
@@ -40,7 +36,6 @@ const PHONE_REQUIRED = {
   message: 'Please register and verify your mobile number in Settings > Your account > Account information before switching to this language.',
 };
 
-// Step 1: send the OTP. French -> email OTP, every other language -> SMS to the verified phone.
 export const requestLanguageOtp = async (req, res) => {
   try {
     const { language } = req.body || {};
@@ -51,12 +46,10 @@ export const requestLanguageOtp = async (req, res) => {
     const user = await findUserFromToken(req);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    // Picking the current language does nothing and sends no OTP.
     if ((user.language || DEFAULT_LANGUAGE) === language) {
       return res.status(200).json({ changed: false, language });
     }
 
-    // Switching back to the default language (English) requires no OTP verification.
     if (language === DEFAULT_LANGUAGE) {
       await User.updateOne({ _id: user._id }, { $set: { language } });
       return res.status(200).json({
@@ -110,7 +103,6 @@ export const requestLanguageOtp = async (req, res) => {
   }
 };
 
-// Step 2: check the OTP. The language is saved ONLY here, after verification succeeds.
 export const verifyLanguageOtp = async (req, res) => {
   try {
     const { language, code } = req.body || {};
@@ -142,7 +134,7 @@ export const verifyLanguageOtp = async (req, res) => {
     await User.updateOne({ _id: user._id }, { $set: { language } });
     return res.status(200).json({ message: 'Language updated', changed: true, language });
   } catch (err) {
-    // Twilio returns 404 when the code expired or was already used
+    // Twilio returns 404 for expired/used codes
     if (err.status === 404) {
       return res.status(400).json({ message: OTP_FAIL_MESSAGES.expired });
     }

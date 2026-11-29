@@ -79,7 +79,7 @@ export default function CommentSection({ tweetId, open, onCountChange }) {
     };
   }, [open, loaded, tweetId, t]);
 
-  // Translate replies lazily ONLY when this comment drawer is open.
+  // Only translate replies while this comment drawer is open
   useEffect(() => {
     if (!open || !loaded || comments.length === 0) return undefined;
 
@@ -110,7 +110,6 @@ export default function CommentSection({ tweetId, open, onCountChange }) {
           }));
         }
       } catch {
-        // Keep original replies quietly if translation service is unavailable
       } finally {
         toast.dismiss(toastId);
       }

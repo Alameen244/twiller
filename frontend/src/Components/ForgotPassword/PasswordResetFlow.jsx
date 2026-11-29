@@ -11,10 +11,6 @@ import { getPhoneErrorMessage } from "../Settings/phoneErrors";
 
 const COUNTRY_CODE = "+91";
 
-/**
- * Shared 3-step OTP verification & password reset flow reused by both
- * signed-out ForgotPasswordPage and signed-in SettingsResetPasswordPage.
- */
 export default function PasswordResetFlow({
   initialEmail = "",
   initialDigits = "",
@@ -28,7 +24,7 @@ export default function PasswordResetFlow({
   onDoneAction,
 }) {
   const { t } = useTranslation();
-  const [step, setStep] = useState("request"); // request -> reset -> done
+  const [step, setStep] = useState("request");
   const [method, setMethod] = useState("email");
   const [email, setEmail] = useState(initialEmail);
   const [digits, setDigits] = useState(initialDigits);
@@ -43,7 +39,6 @@ export default function PasswordResetFlow({
 
   const showError = (e) => {
     const message = getPhoneErrorMessage(e, t);
-    // 429 covers both the "one time per day" rule and the rate limit
     if (e?.response?.status === 429) toast.warning(message, { toastId: "forgot-error" });
     else toast.error(message, { toastId: "forgot-error" });
   };

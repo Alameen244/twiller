@@ -1,13 +1,5 @@
 import { TextField } from "@mui/material";
 
-/**
- * Custom Input component with Twiller dark theme styling
- * - White text color
- * - Gray placeholder text
- * - Gray border with hover effect
- * - Blue border on focus
- * - Full width by default
- */
 export const Input = ({ sx, ...props }) => (
   <TextField
     fullWidth

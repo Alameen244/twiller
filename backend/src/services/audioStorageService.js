@@ -2,16 +2,14 @@ import fs from 'fs';
 import { v2 as cloudinary } from 'cloudinary';
 import { cloudFolders } from '../constants/cloudFolder.js';
 
-// Cloudinary stores audio under resource_type "video". The response contains
-// the real `duration` (seconds), `bytes`, `secure_url` and `public_id`.
+// Cloudinary stores audio under resource_type "video"
 export const uploadAudioToCloudinary = (filePath) =>
   cloudinary.uploader.upload(filePath, {
     resource_type: 'video',
     folder: cloudFolders.AUDIO,
-    timeout: 120000, // 2 minutes, large files on a free server can be slow
+    timeout: 120000,
   });
 
-// Best effort: never throws, so a cleanup problem can't hide the real error.
 export const deleteAudioFromCloudinary = async (publicId) => {
   if (!publicId) return;
   try {
@@ -26,6 +24,5 @@ export const removeTempFile = async (filePath) => {
   try {
     await fs.promises.unlink(filePath);
   } catch {
-    // already removed
   }
 };

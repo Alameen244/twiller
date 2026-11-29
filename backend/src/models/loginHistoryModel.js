@@ -7,11 +7,10 @@ const LoginHistorySchema = new mongoose.Schema(
     os: { type: String, required: true },
     deviceType: { type: String, enum: ['desktop', 'laptop', 'mobile'], required: true },
     ip: { type: String, required: true },
-    // success: logged in | pending: waiting for the email OTP | blocked: refused (mobile time window)
     status: { type: String, enum: ['success', 'pending', 'blocked'], required: true },
     blockReason: { type: String },
   },
-  { timestamps: true }, // createdAt = login time
+  { timestamps: true },
 );
 
 LoginHistorySchema.index({ user: 1, createdAt: -1 });

@@ -6,14 +6,11 @@ import NotificationToast from "../Components/NotificationToast";
 export const isBrowserNotificationSupported = () =>
   typeof window !== "undefined" && "Notification" in window;
 
-// "granted" | "denied" | "default" | "unsupported"
 export const getNotificationPermission = () =>
   isBrowserNotificationSupported() ? window.Notification.permission : "unsupported";
 
 let swRegistrationPromise = null;
 
-// Registers our lightweight service worker so mobile browsers (Android Chrome)
-// can show real OS notifications via registration.showNotification().
 const getServiceWorkerRegistration = () => {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return Promise.resolve(null);
@@ -27,14 +24,13 @@ const getServiceWorkerRegistration = () => {
   return swRegistrationPromise;
 };
 
-// Must be called from a user action (for example the toggle click), or browsers ignore it.
-// Never throws. Returns the resulting permission.
+// Must run inside a click handler or browsers silently ignore the permission prompt
 export const requestNotificationPermission = async () => {
   if (!isBrowserNotificationSupported()) return "unsupported";
-  getServiceWorkerRegistration(); // warm up service worker for mobile browsers
+  getServiceWorkerRegistration();
   if (window.Notification.permission !== "default") return window.Notification.permission;
   try {
-    // Old Safari uses a callback and returns undefined, so fall back to the current value.
+    // Older Safari uses a callback and returns undefined
     const result = await window.Notification.requestPermission();
     return result || window.Notification.permission;
   } catch {
@@ -49,16 +45,13 @@ const openNotificationsPage = () => {
   }
 };
 
-// Shows one popup for a notification object { tweet, keyword, content, authorName }.
-// Uses a real browser notification when permission is granted (via Service Worker on
-// mobile browsers that forbid `new Notification()`), otherwise an in-app toast. Never throws.
 export const showNotificationPopup = async (notification) => {
   const title = i18n.t("notifications.postedAbout", {
     name: notification.authorName,
     keyword: notification.keyword,
   });
-  const body = notification.content || ""; // the full tweet text, as the task requires
-  const tag = `twiller-${notification.tweet}`; // same tweet = same popup, even across tabs
+  const body = notification.content || "";
+  const tag = `twiller-${notification.tweet}`;
 
   if (getNotificationPermission() === "granted") {
     try {
@@ -69,7 +62,7 @@ export const showNotificationPopup = async (notification) => {
       };
       return;
     } catch {
-      // Mobile browsers (e.g., Android Chrome) disallow `new Notification()` and require a Service Worker.
+      // Mobile Chrome blocks new Notification() and requires a service worker
       try {
         const reg = await getServiceWorkerRegistration();
         if (reg && "showNotification" in reg) {

@@ -12,7 +12,6 @@ const safeUnlink = async (filePath) => {
   try {
     if (filePath) await fs.promises.unlink(filePath);
   } catch (err) {
-    // ignore delete errors (file may already be removed)
   }
 };
 

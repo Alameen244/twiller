@@ -13,8 +13,6 @@ export default function NotificationsPage() {
     useNotifications();
   const [marking, setMarking] = useState(false);
 
-  // Always show fresh data when the page opens (popup: false would also be fine,
-  // but the context already ignores popups it has shown before).
   useEffect(() => {
     refresh().catch((error) => console.error("Failed to refresh notifications", error));
   }, [refresh]);

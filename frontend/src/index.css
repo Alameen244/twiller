@@ -4,7 +4,6 @@
   scrollbar-color: #2f3336 transparent;
 }
 
-/* Custom sleek dark scrollbar matching Twitter/X theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

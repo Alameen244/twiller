@@ -21,7 +21,6 @@ export const userWriteLimiter = buildRateLimiter({
   message: 'Too many profile update requests. Please try again later.',
 });
 
-// Protects OTP verification endpoints against brute-force code guessing.
 export const otpVerifyLimiter = buildRateLimiter({
   windowMs: FIFTEEN_MINUTES,
   max: 10,

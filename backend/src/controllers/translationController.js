@@ -11,14 +11,12 @@ const MAX_IDS_PER_REQUEST = 25;
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// The email comes from the verified Firebase token. Without it we must not query.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
 };
 
-// Shared cached batch-translation helper for both tweets and comments.
 const translateEntityBatch = async ({
   req,
   res,
@@ -100,7 +98,6 @@ const translateEntityBatch = async ({
   }
 };
 
-// POST /api/v1/tweets/translate  body: { tweetIds: [...] }
 export const translateTweets = (req, res) =>
   translateEntityBatch({
     req,
@@ -112,7 +109,6 @@ export const translateTweets = (req, res) =>
     cacheField: 'tweet',
   });
 
-// POST /api/v1/comments/translate  body: { commentIds: [...] }
 export const translateComments = (req, res) =>
   translateEntityBatch({
     req,

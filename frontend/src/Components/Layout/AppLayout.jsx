@@ -82,7 +82,7 @@ export default function AppLayout() {
       <Box
         sx={{
           width: "100%",
-          maxWidth: 1320, // Derived wider desktop layout: 275 (left) + 665 (main) + 380 (right)
+          maxWidth: 1320,
           marginInline: "auto",
           minHeight: "100dvh",
           display: "flex",

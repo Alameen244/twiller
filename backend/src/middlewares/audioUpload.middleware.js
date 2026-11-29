@@ -7,7 +7,6 @@ import { AUDIO_LIMITS, ALLOWED_AUDIO_MIME_TYPES } from '../constants/audioLimits
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Same temp folder the image uploads use.
 const tempDir = path.join(__dirname, '../uploads/temp');
 if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir, { recursive: true });
@@ -21,7 +20,6 @@ const storage = multer.diskStorage({
   },
 });
 
-// "audio/webm;codecs=opus" -> "audio/webm"
 const baseMimeType = (mimetype = '') => mimetype.split(';')[0].trim().toLowerCase();
 
 const fileFilter = (req, file, cb) => {
@@ -39,7 +37,6 @@ const audioUpload = multer({
   limits: { fileSize: AUDIO_LIMITS.MAX_FILE_SIZE_BYTES, files: 1 },
 });
 
-// Runs multer and turns its errors into clear JSON responses.
 export const uploadAudioSingle = (req, res, next) => {
   audioUpload.single('audio')(req, res, (err) => {
     if (!err) return next();

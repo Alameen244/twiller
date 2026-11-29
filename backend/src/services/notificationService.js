@@ -2,9 +2,6 @@ import Notification from '../models/notificationModel.js';
 import User from '../models/userModel.js';
 import { findNotificationKeyword } from '../constants/notificationKeywords.js';
 
-// Creates one notification for every user who has notifications enabled
-// (except the tweet's author) when the tweet text contains a keyword.
-// Never throws: a notification problem must not break posting a tweet.
 export const notifyKeywordTweet = async (tweet, author) => {
   try {
     const keyword = findNotificationKeyword(tweet.content);
@@ -23,7 +20,7 @@ export const notifyKeywordTweet = async (tweet, author) => {
       user: recipient._id,
       tweet: tweet._id,
       keyword,
-      content: tweet.content, // full text snapshot
+      content: tweet.content,
       authorName,
     }));
 
@@ -35,7 +32,6 @@ export const notifyKeywordTweet = async (tweet, author) => {
   }
 };
 
-// Removes the notifications of a deleted tweet. Never throws.
 export const deleteNotificationsForTweet = async (tweetId) => {
   try {
     await Notification.deleteMany({ tweet: tweetId });

@@ -47,7 +47,6 @@ const readCachedUser = () => {
   }
 };
 
-// A Chrome login waits here for the email OTP. sessionStorage keeps it across a page refresh.
 const PENDING_KEY = "twitter-pending-login";
 const readPending = () => {
   try {
@@ -60,7 +59,7 @@ const readPending = () => {
 const clearPending = () => sessionStorage.removeItem(PENDING_KEY);
 
 export function AuthProvider({ children }) {
-  // Stale-while-revalidate hydration: show cached session immediately while Firebase verifies in background.
+  // Hydrate cached user immediately (SWR) while Firebase verifies in background
   const [{ initialUser, initialPending, initialReady }] = useState(() => {
     const pending = readPending();
     if (pending) {
@@ -76,16 +75,15 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(initialUser),
     [isLoading, setIsLoading] = useState(!initialReady),
     [isAuthReady, setIsAuthReady] = useState(initialReady),
-    [pendingLogin, setPendingLogin] = useState(initialPending); // { sessionId, maskedEmail } while the OTP is pending
+    [pendingLogin, setPendingLogin] = useState(initialPending);
 
-  // True while login()/signup()/googlesignin() run, so onAuthStateChanged doesn't log the user in early.
+  // Suppresses onAuthStateChanged while login/signup/Google flows run
    const loginInProgress = useRef(false);
-  const googleCallId = useRef(0); // lets a newer Google popup ignore a stale, cancelled one
+  const googleCallId = useRef(0);
 
   const save = (data) => {
     setUser(data);
     localStorage.setItem(USER_KEY, JSON.stringify(data));
-    // The language saved on the backend wins after login.
     if (data?.language && data.language !== i18n.language) {
       i18n.changeLanguage(data.language);
     }
@@ -94,12 +92,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!auth) return undefined;
     return onAuthStateChanged(auth, async (firebaseUser) => {
-      if (loginInProgress.current) return; // the login flow below decides what happens next
+      if (loginInProgress.current) return;
       try {
         if (firebaseUser?.email) {
           const pending = readPending();
           if (pending) {
-            // Refreshed in the middle of the OTP step: stay locked until the code is verified.
+            // Keep OTP lock active across page refreshes
             setUser(null);
             setPendingLogin(pending);
           } else {
@@ -145,10 +143,6 @@ export function AuthProvider({ children }) {
     phoneRef.current = null;
   };
 
-  // Runs after Firebase sign-in succeeds (email/password, signup and Google all use it).
-  // 1. loadProfile makes sure the user exists in our database.
-  // 2. The backend records the device and decides: blocked (mobile outside the window),
-  //    OTP needed (Chrome), or straight in (Edge and other browsers).
   const finishSignIn = async (loadProfile) => {
     try {
       const profile = await loadProfile();
@@ -160,7 +154,7 @@ export function AuthProvider({ children }) {
         };
         sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending));
         setPendingLogin(pending);
-        return; // user stays null, so the app stays locked
+        return;
       }
       clearPending();
       setPendingLogin(null);
@@ -175,7 +169,7 @@ export function AuthProvider({ children }) {
       );
       clearPending();
       setPendingLogin(null);
-      if (auth) await signOut(auth).catch(() => {}); // blocked or failed: don't leave a Firebase session behind
+      if (auth) await signOut(auth).catch(() => {});
       throw err;
     }
   };
@@ -188,7 +182,6 @@ export function AuthProvider({ children }) {
       const c = await signInWithEmailAndPassword(auth, email, password);
       await finishSignIn(() => getLoggedInUser(c.user.email));
     } catch (err) {
-      // finishSignIn already toasted its own errors; only Firebase errors are toasted here.
       if (err?.code?.startsWith("auth/")) {
         toast.error(getAuthErrorMessage(err));
       }
@@ -231,7 +224,7 @@ export function AuthProvider({ children }) {
     loginInProgress.current = true;
     try {
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" }); // always show the account chooser
+      provider.setCustomParameters({ prompt: "select_account" });
       const c = await signInWithPopup(auth, provider);
       await finishSignIn(async () => {
         try {
@@ -252,14 +245,12 @@ export function AuthProvider({ children }) {
       }
       throw err;
     } finally {
-      // Only the newest popup may reset these, so a cancelled one can't break the current login.
       if (googleCallId.current === myCall) {
         loginInProgress.current = false;
         setIsLoading(false);
       }
     }
   };
-  // Called by the OTP screen. Errors are thrown so the screen can show the backend message.
   const verifyLoginOtp = async (code) => {
     if (!pendingLogin) throw new Error("No login is waiting for verification.");
     await verifyLoginSessionApi(pendingLogin.sessionId, code);
@@ -274,9 +265,8 @@ export function AuthProvider({ children }) {
     await resendLoginOtpApi(pendingLogin.sessionId);
   };
 
-  // "Use a different account" on the OTP screen.
    const cancelLoginVerification = async () => {
-    googleCallId.current += 1; // forget any popup that is still pending
+    googleCallId.current += 1;
     loginInProgress.current = false;
     setIsLoading(false);
     clearPending();

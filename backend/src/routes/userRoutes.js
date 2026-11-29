@@ -32,15 +32,12 @@ router.patch('/userupdate/:email', verifyFirebaseToken, userWriteLimiter, update
 router.post('/phone/send-otp', verifyFirebaseToken, mobileOtpRateLimiter, sendPhoneOtp);
 router.post('/phone/verify-otp', verifyFirebaseToken, otpVerifyLimiter, confirmPhoneOtp);
 
-// Language change: English needs no OTP, French uses email OTP, others use mobile SMS OTP
 router.post('/language/request-otp', verifyFirebaseToken, languageOtpRequestLimiter, requestLanguageOtp);
 router.post('/language/verify-otp', verifyFirebaseToken, languageOtpVerifyLimiter, verifyLanguageOtp);
 
-// Forgot password (public, user is logged out)
 router.post('/forgot-password/request', forgotPasswordOtpLimiter, forgotPasswordRequest);
 router.post('/forgot-password/reset', passwordResetLimiter, forgotPasswordReset);
 
-// Login sessions: device info, Chrome email OTP, mobile time window, history
 router.post('/login-session', verifyFirebaseToken, loginSessionRateLimiter, startLoginSession);
 router.post('/login-session/verify', verifyFirebaseToken, otpVerifyLimiter, verifyLoginSession);
 router.post('/login-session/resend-otp', verifyFirebaseToken, emailOtpRateLimiter, resendLoginOtp);

@@ -15,21 +15,17 @@ const OTP_FAIL_MESSAGES = {
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
 };
 
-// The email comes from the verified Firebase token. Without it we must not query,
-// because an undefined email would match any user.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
 };
 
-// "ab****@gmail.com"
 const maskEmail = (email) => {
   const [name, domain] = email.split('@');
   return `${name.slice(0, 2)}${'*'.repeat(Math.max(name.length - 2, 1))}@${domain}`;
 };
 
-// Step 1 of an audio upload: email an OTP to the registered address.
 export const requestAudioOtp = async (req, res) => {
   try {
     if (!isWithinTimeWindow(TIME_WINDOWS.AUDIO_UPLOAD)) {
@@ -61,7 +57,6 @@ export const requestAudioOtp = async (req, res) => {
   }
 };
 
-// Step 2: check the OTP. On success the user gets a single-use upload grant.
 export const verifyAudioOtp = async (req, res) => {
   try {
     const { code } = req.body || {};

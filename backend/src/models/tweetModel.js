@@ -1,11 +1,10 @@
 import mongoose from "mongoose";
 
-// Present only on audio tweets.
 const AudioSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
-    publicId: { type: String, required: true }, // needed to delete the file from Cloudinary
-    duration: { type: Number, required: true }, // seconds, as measured by Cloudinary
+    publicId: { type: String, required: true },
+    duration: { type: Number, required: true },
     bytes: { type: Number, required: true },
   },
   { _id: false }
@@ -13,7 +12,6 @@ const AudioSchema = new mongoose.Schema(
 
 const TweetSchema = mongoose.Schema({
   author: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-  // Text is required unless the tweet is an audio tweet (then it is an optional caption).
   content: {
     type: String,
     required: function () {

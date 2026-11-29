@@ -20,10 +20,9 @@ const NotificationContext = createContext(null);
 
 const POLL_INTERVAL_MS = 20000;
 const FETCH_LIMIT = 50;
-const MAX_POPUPS_PER_POLL = 5; // the rest are still in the history list
+const MAX_POPUPS_PER_POLL = 5;
 
-// Dedupe: the time of the newest notification already shown as a popup, per user.
-// localStorage is shared by all tabs, so a refresh or a second tab does not repeat a popup.
+// Track newest popup timestamp per user in localStorage so tabs don't repeat alerts
 const storageKey = (email) => `twitter-last-notified:${email}`;
 
 const readLastNotified = (email) => {
@@ -41,7 +40,6 @@ const writeLastNotified = (email, ms) => {
   try {
     localStorage.setItem(storageKey(email), String(ms));
   } catch {
-    /* storage blocked: popups may repeat after a refresh, nothing else breaks */
   }
 };
 
@@ -54,14 +52,11 @@ export function NotificationProvider({ children }) {
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [enabled, setEnabled] = useState(false); // saved preference, from the backend
+  const [enabled, setEnabled] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  const activeEmailRef = useRef(null); // ignores a response that arrives after logout / account switch
+  const activeEmailRef = useRef(null);
 
-  // Loads the list and the saved preference.
-  // popup: show popups for new unread notifications (only when the preference is on).
-  // resetBaseline: mark everything currently stored as already seen (used when turning ON).
   const fetchNotifications = useCallback(
     async ({ popup = true, resetBaseline = false } = {}) => {
       if (!email) return null;
@@ -79,14 +74,13 @@ export function NotificationProvider({ children }) {
       } else if (popup && data.notificationsEnabled === true) {
         const last = readLastNotified(email);
         if (last === null) {
-          // First time on this browser: do not pop the old history, only what comes next.
           writeLastNotified(email, newestMs(list));
         } else {
           const fresh = list
             .filter((n) => !n.read && toMs(n) > last)
-            .sort((a, b) => toMs(a) - toMs(b)); // oldest first
+            .sort((a, b) => toMs(a) - toMs(b));
           if (fresh.length > 0) {
-            // Save BEFORE showing, so another tab does not show the same ones.
+            // Save watermark before showing popups so other tabs don't repeat them
             writeLastNotified(email, newestMs(fresh));
             fresh.slice(-MAX_POPUPS_PER_POLL).forEach(showNotificationPopup);
           }
@@ -97,7 +91,6 @@ export function NotificationProvider({ children }) {
     [email]
   );
 
-  // Login / logout: load once (this also tells us the saved preference), or reset everything.
   useEffect(() => {
     activeEmailRef.current = email;
     if (!email) {
@@ -120,7 +113,6 @@ export function NotificationProvider({ children }) {
     };
   }, [email, fetchNotifications]);
 
-  // Polling runs only while logged in AND the preference is on.
   useEffect(() => {
     if (!email || !enabled) return undefined;
     const id = setInterval(() => {
@@ -129,13 +121,11 @@ export function NotificationProvider({ children }) {
     return () => clearInterval(id);
   }, [email, enabled, fetchNotifications]);
 
-  // Used by the toggle. Throws on failure so the caller can show a toast.
   const setNotificationsEnabled = useCallback(
     async (value) => {
       if (!email) return;
       await updateNotificationPreferenceApi(value);
       if (value) {
-        // Only notifications created from now on will pop up.
         await fetchNotifications({ popup: false, resetBaseline: true });
       }
       setEnabled(value);
@@ -143,7 +133,6 @@ export function NotificationProvider({ children }) {
     [email, fetchNotifications]
   );
 
-  // Used by the Notifications page. Throws on failure.
   const markAllRead = useCallback(async () => {
     await markAllNotificationsReadApi();
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));

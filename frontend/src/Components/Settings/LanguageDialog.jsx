@@ -11,7 +11,7 @@ import { getPhoneErrorMessage } from "./phoneErrors";
 export default function LanguageDialog({ open, onClose }) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState("pick");
-  const [target, setTarget] = useState(null); // language code waiting for OTP
+  const [target, setTarget] = useState(null);
   const [otpInfo, setOtpInfo] = useState({ channel: "sms", maskedTarget: "" });
   const [busy, setBusy] = useState(false);
   const [otpKey, setOtpKey] = useState(0);
@@ -28,13 +28,11 @@ export default function LanguageDialog({ open, onClose }) {
     onClose();
   };
 
-  // Asks the backend to send the OTP. The language is NOT changed here.
   const requestOtp = async (code) => {
     setBusy(true);
     try {
       const res = await requestLanguageOtpApi(code);
       if (res.changed === false || res.requiresOtp === false || code === "en") {
-        // Already saved or switched directly without OTP (e.g. default English).
         await i18n.changeLanguage(res.language || code);
         if (res.changed || code === "en") {
           toast.success(t("language.changed"));
@@ -61,17 +59,16 @@ export default function LanguageDialog({ open, onClose }) {
   };
 
   const handlePick = (code) => {
-    if (busy || code === i18n.language) return; // same language: nothing happens, no OTP
+    if (busy || code === i18n.language) return;
     requestOtp(code);
   };
 
   const handleResend = async () => {
     const ok = await requestOtp(target);
-    if (ok) setOtpKey((k) => k + 1); // clear the boxes
+    if (ok) setOtpKey((k) => k + 1);
     return ok;
   };
 
-  // The language is applied on screen only after the backend confirms the OTP.
   const handleVerify = async (code) => {
     setBusy(true);
     try {
@@ -82,7 +79,7 @@ export default function LanguageDialog({ open, onClose }) {
       onClose();
     } catch (e) {
       toast.error(getPhoneErrorMessage(e, t), { toastId: "language-error" });
-      setOtpKey((k) => k + 1); // clear and refocus the boxes
+      setOtpKey((k) => k + 1);
     } finally {
       setBusy(false);
     }

@@ -3,8 +3,7 @@ import Razorpay from 'razorpay';
 
 let instance = null;
 
-// Created on first use, so a missing key gives a clear error when a payment is
-// attempted instead of stopping the whole server from starting.
+// Lazy-init so missing Razorpay keys fail on checkout instead of crashing server boot.
 export const getRazorpay = () => {
   if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
     throw new Error('RAZORPAY_KEYS_MISSING');

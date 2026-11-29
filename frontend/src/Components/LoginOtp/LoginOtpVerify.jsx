@@ -20,7 +20,7 @@ export default function LoginOtpVerify() {
     googlesignin,
   } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [resetKey, setResetKey] = useState(0); // changing the key clears the 6 boxes
+  const [resetKey, setResetKey] = useState(0);
   const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function LoginOtpVerify() {
   const submit = async (code) => {
     setBusy(true);
     try {
-      await verifyLoginOtp(code); // on success this screen unmounts
+      await verifyLoginOtp(code);
       toast.success(t("loginOtp.verified"));
     } catch (err) {
       toast.error(getMessage(err, t("loginOtp.verifyFailed")));
@@ -41,15 +41,12 @@ export default function LoginOtpVerify() {
     }
   };
 
-  // Opens the Google account chooser. If the user picks an account, the full login checks run again
-  // for it (a new OTP is sent if it's Chrome). If the popup is closed, we stay on this screen.
   const switchAccount = async () => {
     try {
-      await googlesignin(); // a second click cancels the earlier popup (Firebase handles this)
+      await googlesignin();
       setResetKey((k) => k + 1);
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch {
-      // googlesignin already showed a toast for real errors; closing the popup is not an error
     }
   };
   const resend = async () => {

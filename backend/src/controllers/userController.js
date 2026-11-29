@@ -3,7 +3,6 @@ import User from '../models/userModel.js';
 const PRIVATE_FIELDS = ['phoneNumber', 'isPhoneVerified', 'firebaseUid'];
 const EMAIL_COLLATION = { locale: 'en', strength: 2 };
 
-// Owner sees everything; anyone else gets the profile without private fields.
 const serializeUser = (user, req) => {
   const obj = user.toObject();
   const viewer = req.firebaseUser?.email?.toLowerCase();
@@ -19,7 +18,7 @@ export const registerUser = async (req, res) => {
     if (existinguser) {
       return res.status(200).send(serializeUser(existinguser, req));
     }
-    const { username, displayName, avatar, email } = req.body; // never accept phone fields here
+    const { username, displayName, avatar, email } = req.body;
     const newUser = new User({ username, displayName, avatar, email });
     await newUser.save();
     return res.status(201).send(serializeUser(newUser, req));
@@ -125,7 +124,7 @@ export const confirmPhoneOtp = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
     return res.status(200).json(user);
   } catch (err) {
-    // Twilio returns 404 when the code expired or was already used
+    // Twilio returns 404 for expired/used codes
     if (err.status === 404)
       return res.status(400).json({ message: 'That code has expired. Request a new one.' });
     return res.status(500).json({ message: 'Verification failed' });

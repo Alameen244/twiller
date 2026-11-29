@@ -18,19 +18,13 @@ export const sendPhoneOtpApi = (phoneNumber) =>
     axiosInstance.post(endpoints.phoneSendOtp, { phoneNumber }).then((r) => r.data);
 export const confirmPhoneOtpApi = (phoneNumber, code) =>
     axiosInstance.post(endpoints.phoneVerifyOtp, { phoneNumber, code }).then((r) => r.data);
-// Forgot password (logged-out flow)
-// payload: { method: 'email', email } or { method: 'phone', phoneNumber }
 export const forgotPasswordRequestApi = (payload) =>
     axiosInstance.post(endpoints.forgotPasswordRequest, payload).then((r) => r.data);
-// payload: same as above plus { code, newPassword }
 export const forgotPasswordResetApi = (payload) =>
     axiosInstance.post(endpoints.forgotPasswordReset, payload).then((r) => r.data);
 
 
-// Login session (device info, Chrome email OTP, mobile time window)
-// screenWidth lets the backend label non-mobile devices as laptop or desktop.
-
-// Brave's user-agent is identical to Chrome's, so the browser itself has to tell us.
+// Brave spoofs Chrome's UA, so check navigator.brave directly
 const detectBrave = async () => {
     try {
         return Boolean(navigator.brave && (await navigator.brave.isBrave()));
@@ -46,8 +40,6 @@ const detectDeviceType = async () => {
         const isTablet = /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk)/i.test(ua);
         if (isMobile || isTablet) return "mobile";
 
-        // Check Battery API: laptops have batteries, desktop PCs do not.
-        // If discharging, or dischargingTime is finite: definitely a laptop.
         if (typeof navigator.getBattery === "function") {
             try {
                 const battery = await navigator.getBattery();
@@ -55,16 +47,14 @@ const detectDeviceType = async () => {
                     return "laptop";
                 }
             } catch {
-                // Battery API query failed or blocked
             }
         }
 
-        // Check screen resolution (using physical pixels so OS DPI scaling e.g. 125% doesn't shrink width)
+        // Use physical pixels so OS DPI scaling doesn't shrink desktop screen width
         const dpr = window.devicePixelRatio || 1;
         const physicalWidth = Math.round((window.screen?.width || window.innerWidth || 0) * dpr);
         const cssWidth = window.screen?.width || window.innerWidth || 0;
 
-        // Standard desktop monitors are physically >= 1800 or CSS >= 1500 (e.g. 1080p scaled to 1536 CSS px)
         if (physicalWidth >= 1800 || cssWidth >= 1500) {
             return "desktop";
         }
@@ -78,7 +68,6 @@ const detectDeviceType = async () => {
 export const startLoginSessionApi = async () => {
     const isBrave = await detectBrave();
     const dpr = window.devicePixelRatio || 1;
-    // Calculate physical screen width to avoid display-scaling misclassification
     const physicalWidth = Math.round((window.screen?.width || window.innerWidth || 0) * dpr);
     const deviceType = await detectDeviceType();
 
@@ -99,7 +88,6 @@ export const getLoginHistoryApi = () =>
 
 
 
-// Language change (email OTP for French, SMS OTP for the rest)
 export const requestLanguageOtpApi = (language) =>
     axiosInstance.post(endpoints.languageRequestOtp, { language }).then((r) => r.data);
 export const verifyLanguageOtpApi = (language, code) =>

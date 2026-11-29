@@ -1,9 +1,6 @@
 import { Popover } from "@mui/material";
 import EmojiPicker from "emoji-picker-react";
 
-/**
- * Dark-themed emoji picker popover styled to match the Twiller X/Twitter UI.
- */
 export default function EmojiPickerPopover({ anchorEl, onClose, onEmojiSelect }) {
   const open = Boolean(anchorEl);
 

@@ -30,7 +30,6 @@ import CommentSection from "./CommentSection";
 
 const n = (x = 0) => (x >= 1000 ? `${(x / 1000).toFixed(1)}K` : x);
 
-// translation: { text, translated } from useTweetTranslations. onVisible(id): tells the page this tweet is on screen.
 export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
@@ -39,16 +38,13 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
   const [commentsOpen, setCommentsOpen] = useState(false);
   const bodyRef = useRef(null);
 
-  // ── More menu ──
   const [menuAnchor, setMenuAnchor] = useState(null);
   const openMenu = (e) => { e.stopPropagation(); setMenuAnchor(e.currentTarget); };
   const closeMenu = () => setMenuAnchor(null);
 
-  // ── Delete dialog ──
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Report once when the tweet (with text) comes near the screen, so the page can translate it in a batch.
   useEffect(() => {
     const el = bodyRef.current;
     if (!el || !onVisible || !item.content?.trim()) return undefined;
@@ -93,7 +89,7 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
       await deletePostApi(item._id);
       toast.success(t("tweet.deleted"));
       setConfirmOpen(false);
-      onDelete?.(item._id);       // tell parent to remove from list
+      onDelete?.(item._id);
     } catch (err) {
       toast.error(
         err?.response?.data?.error || t("tweet.deleteFailed"),
@@ -112,7 +108,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
   const author = item.author || {};
   const hasAudio = Boolean(item.audio?.url);
 
-  // Show the translation unless the user asked for the original (or the tweet was already in this language).
   const isTranslated = Boolean(translation?.translated);
   const shownText = isTranslated && !showOriginal ? translation.text : item.content;
 
@@ -164,7 +159,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
                   })}
               </Typography>
 
-              {/* Only render menu button for own posts */}
               {isOwn && (
                 <IconButton
                   data-component="more-button"
@@ -181,7 +175,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
               )}
             </Stack>
 
-            {/* Caption (optional on audio tweets) */}
             {item.content && (
               <>
                 <Typography sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", my: 1 }}>
@@ -227,7 +220,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
               />
             )}
 
-            {/* Audio player (audio tweets only) */}
             {hasAudio && (
               <Box
                 data-component="tweet-audio"
@@ -306,7 +298,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
         </Stack>
       </Card>
 
-      {/* ── More menu (own posts only) ── */}
       <Menu
         anchorEl={menuAnchor}
         open={Boolean(menuAnchor)}
@@ -334,7 +325,6 @@ export default function TweetCard({ tweet, onDelete, translation, onVisible }) {
         </MenuItem>
       </Menu>
 
-      {/* ── Confirmation dialog ── */}
       <DeletePostDialog
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}

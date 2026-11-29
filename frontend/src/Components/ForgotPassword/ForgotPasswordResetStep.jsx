@@ -42,7 +42,7 @@ export default function ForgotPasswordResetStep({ target, onReset, onResend, onB
     const generated = generateLettersPassword();
     setPassword(generated);
     setConfirm(generated);
-    setShow(true); // show it so the user can read and copy it
+    setShow(true);
   };
 
   const handleCopy = async () => {

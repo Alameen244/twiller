@@ -1,4 +1,3 @@
-// Returns true only for valid Cloudinary image URLs over http/https
 export const isValidCloudinaryImageUrl = (value) => {
   if (typeof value !== "string") {
     return false;

@@ -44,7 +44,6 @@ export default function PlanCard({
       }}
     >
       <div>
-        {/* Top row: Name & badges */}
         <Stack
           direction="row"
           justifyContent="space-between"
@@ -99,7 +98,6 @@ export default function PlanCard({
           )}
         </Stack>
 
-        {/* Price */}
         <Stack direction="row" alignItems="baseline" sx={{ my: 1.5 }}>
           <Typography fontSize={28} fontWeight={800} color="#ffffff">
             {isFree ? "₹0" : `₹${plan.priceInr}`}
@@ -109,7 +107,6 @@ export default function PlanCard({
           </Typography>
         </Stack>
 
-        {/* Action button */}
         {!isFree && (
           <Button
             fullWidth
@@ -199,15 +196,12 @@ export default function PlanCard({
           </Button>
         )}
 
-        {/* Tweet limit */}
         <Typography fontSize={13} sx={{ color: "#e7e9ea", mb: 2, fontWeight: 500 }}>
           {tweetLimitText(plan.tweetLimit, t)}
         </Typography>
 
-        {/* Divider */}
         <Box sx={{ borderBottom: "1px solid #24272c", mb: 2 }} />
 
-        {/* Features list */}
         <Stack spacing={1.2}>
           <Typography
             fontSize={11}

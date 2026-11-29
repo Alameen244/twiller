@@ -111,7 +111,6 @@ export default function ExplorePage() {
 
   return (
     <Box data-component="explore-page" sx={{ minHeight: "100dvh", bgcolor: "#000" }}>
-      {/* Sticky Search + Tabs Header */}
       <Box
         sx={{
           position: "sticky",
@@ -206,7 +205,6 @@ export default function ExplorePage() {
         </Tabs>
       </Box>
 
-      {/* Today's News Section */}
       {visibleNews.length > 0 && (
         <Box sx={{ borderBottom: "1px solid #2f3336", py: 1.5 }}>
           <Typography
@@ -290,7 +288,6 @@ export default function ExplorePage() {
         </Box>
       )}
 
-      {/* Trending Topics List */}
       {visibleTrends.length > 0 ? (
         <Stack>
           {visibleTrends.map((trend) => (

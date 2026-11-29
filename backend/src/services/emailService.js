@@ -9,7 +9,7 @@ if (!BREVO_API_KEY || !BREVO_SENDER_EMAIL) {
 
 const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
 
-// Plain HTTPS call (port 443), so it works on Render's free plan, unlike SMTP.
+// Use Brevo HTTPS API (port 443) since Render free tier blocks outbound SMTP
 const sendEmail = async ({ to, subject, html, text }) => {
   const res = await fetch(BREVO_URL, {
     method: 'POST',
@@ -30,37 +30,28 @@ const sendEmail = async ({ to, subject, html, text }) => {
 
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
-    console.error('Brevo send failed:', res.status, detail); // visible in Render logs
+    console.error('Brevo send failed:', res.status, detail);
     throw new Error('EMAIL_SEND_FAILED');
   }
 };
 
-/**
- * Sends a password reset OTP email using the Twitter-styled template.
- */
 export const sendPasswordResetOtpEmail = ({ to, otp, validMinutes }) => {
   const { subject, html, text } = renderPasswordResetOtpEmail({ otp, validMinutes });
   return sendEmail({ to, subject, html, text });
 };
 
-/**
- * Sends an OTP verification email for login, audio upload, or language change.
- */
 export const sendOtpEmail = ({ to, otp, validMinutes, purpose }) => {
   const { subject, html, text } = renderOtpEmail({ otp, validMinutes, purpose });
   return sendEmail({ to, subject, html, text });
 };
 
-/**
- * Sends a subscription invoice email after successful payment verification.
- */
 export const sendInvoiceEmail = ({
   to,
   name,
   invoiceNumber,
   planName,
   amountInr,
-  tweetLimit, // null = unlimited
+  tweetLimit,
   paymentId,
   orderId,
   paidAt,

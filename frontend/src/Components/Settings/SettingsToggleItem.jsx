@@ -23,7 +23,6 @@ export default function SettingsToggleItem({
         primaryTypographyProps={{ fontSize: 16, color: "#e7e9ea" }}
         secondaryTypographyProps={{ fontSize: 13, color: "#71767b" }}
       />
-      {/* The row handles the click; the switch only shows the state. */}
       <Switch
         edge="end"
         checked={checked}

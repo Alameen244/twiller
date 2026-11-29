@@ -16,11 +16,9 @@ export const retweetPostApi = (id, userId) =>
 export const deletePostApi = (id) =>
   axiosInstance.delete(endpoints.deletePost(id)).then((r) => r.data);
 
-// Translates tweet text and audio captions into the user's saved language (max 25 ids per call).
 export const translateTweetsApi = (tweetIds) =>
   axiosInstance.post(endpoints.translateTweets, { tweetIds }).then((r) => r.data);
 
-// Aliases for tweet naming
 export const getTweetsApi = getPostsApi;
 export const postTweetApi = createPostApi;
 export const likeTweetApi = likePostApi;

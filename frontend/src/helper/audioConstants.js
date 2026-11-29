@@ -1,15 +1,11 @@
-// Audio tweet limits on the frontend. They only give fast feedback;
-// the backend enforces the same limits and is the real check.
 export const AUDIO_LIMITS = {
-  MAX_DURATION_SECONDS: 300, // 5 minutes (server limit)
-  MAX_RECORD_SECONDS: 299, // the recorder stops here, so it never reaches the limit exactly
-  MAX_FILE_SIZE_BYTES: 100 * 1024 * 1024, // 100 MB
+  MAX_DURATION_SECONDS: 300,
+  MAX_RECORD_SECONDS: 299, // stop 1s early so rounding doesn't trip the 300s server cap
+  MAX_FILE_SIZE_BYTES: 100 * 1024 * 1024,
 };
 
-// Window text shown to the user (the backend decides; this is only for the notice).
 export const AUDIO_WINDOW_LABEL = '2:00 PM and 7:00 PM IST';
 
-// Browsers differ: Chrome/Firefox record WebM or Ogg, Safari records MP4.
 export const RECORDER_MIME_CANDIDATES = [
   'audio/webm;codecs=opus',
   'audio/webm',

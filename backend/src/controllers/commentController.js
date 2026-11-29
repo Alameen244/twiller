@@ -7,7 +7,6 @@ const AUTHOR_FIELDS = '-firebaseUid -phoneNumber -isPhoneVerified';
 const EMAIL_COLLATION = { locale: 'en', strength: 2 };
 const MAX_COMMENT_LENGTH = 280;
 
-// GET /api/v1/comments/:tweetid -> fetch comments for a tweet (newest first)
 export const getCommentsByTweet = async (req, res) => {
   try {
     const { tweetid } = req.params;
@@ -36,7 +35,6 @@ export const getCommentsByTweet = async (req, res) => {
   }
 };
 
-// POST /api/v1/comments/:tweetid -> add a comment to a tweet
 export const createComment = async (req, res) => {
   try {
     const { tweetid } = req.params;
@@ -88,7 +86,6 @@ export const createComment = async (req, res) => {
   }
 };
 
-// DELETE /api/v1/comments/:commentid -> delete own comment
 export const deleteComment = async (req, res) => {
   try {
     const { commentid } = req.params;

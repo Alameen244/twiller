@@ -9,7 +9,6 @@ export const subscriptionReadLimiter = buildRateLimiter({
   message: 'Too many subscription requests. Please slow down.',
 });
 
-// Protects Razorpay order creation and Brevo invoice email sending.
 export const paymentWriteLimiter = buildRateLimiter({
   windowMs: FIFTEEN_MINUTES,
   max: 15,

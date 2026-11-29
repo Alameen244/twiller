@@ -14,7 +14,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { getLoginHistoryApi } from "../../Apis/authApi";
 
-// Shown in IST, the same timezone the mobile login window uses.
 const formatTime = (value, lang = "en-IN") =>
   new Date(value).toLocaleString(lang || "en-IN", {
     timeZone: "Asia/Kolkata",
@@ -70,7 +69,6 @@ export default function LoginHistoryTable() {
 
       {rows?.length > 0 && (
         <>
-          {/* Mobile & narrow tablet: stacked cards (no horizontal scroll) */}
           <Box sx={{ display: { xs: "flex", md: "none" }, flexDirection: "column", gap: 1.5 }}>
             {rows.map((row) => {
               const status = STATUS_STYLES[row.status] || STATUS_STYLES.success;
@@ -152,7 +150,6 @@ export default function LoginHistoryTable() {
             })}
           </Box>
 
-          {/* Desktop & landscape tablet: original full table */}
           <TableContainer sx={{ display: { xs: "none", md: "block" }, overflowX: "auto" }}>
             <Table size="small">
               <TableHead>

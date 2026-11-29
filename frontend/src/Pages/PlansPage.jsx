@@ -57,7 +57,6 @@ export default function PlansPage({ open = true, onClose }) {
     loadAll();
   }, [loadAll]);
 
-  // Re-check every minute so the "payments open/closed" state does not go stale.
   useEffect(() => {
     const id = setInterval(() => {
       getPlansApi()

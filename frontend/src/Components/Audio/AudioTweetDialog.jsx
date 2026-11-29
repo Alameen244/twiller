@@ -29,7 +29,7 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
   const { status, seconds, audio, error, start, stop, reset, loadFile, clearError } =
     useAudioRecorder();
 
-  const [step, setStep] = useState("compose"); // 'compose' | 'otp' | 'uploading'
+  const [step, setStep] = useState("compose");
   const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
   const [otpKey, setOtpKey] = useState(0);
@@ -39,7 +39,6 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
   const fileInputRef = useRef(null);
   const abortRef = useRef(null);
 
-  // Show recorder errors as a toast, then clear them.
   useEffect(() => {
     if (error) {
       toast.error(error, { toastId: "audio-error" });
@@ -69,17 +68,16 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
-    e.target.value = ""; // allow choosing the same file again
+    e.target.value = ""; // reset input so selecting the same file again still fires onChange
     if (file) await loadFile(file);
   };
 
-  // Step 1: ask the backend to email an OTP (it also checks the time window).
   const sendOtp = async () => {
     setBusy(true);
     try {
       const data = await requestAudioOtpApi();
       setMaskedEmail(data.maskedEmail || "your email");
-      setOtpKey((k) => k + 1); // clear the boxes
+      setOtpKey((k) => k + 1);
       setStep("otp");
       toast.success(t("audio.otpSent"));
       return true;
@@ -91,7 +89,6 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
     }
   };
 
-  // Step 3: the OTP is correct, so upload the audio.
   const upload = async () => {
     setStep("uploading");
     setProgress(0);
@@ -122,7 +119,6 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
       } else {
         toast.error(message, { toastId: "audio-upload-error" });
       }
-      // These audios can never be accepted, so discard them.
       if (code === "AUDIO_TOO_LONG" || code === "AUDIO_DURATION_UNKNOWN") reset();
       setStep("compose");
     } finally {
@@ -132,7 +128,6 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
 
   const handlePost = () => (grantReady ? upload() : sendOtp());
 
-  // Step 2: verify the OTP, then upload straight away.
   const verifyOtp = async (code) => {
     if (busy) return;
     setBusy(true);
@@ -141,7 +136,7 @@ export default function AudioTweetDialog({ open, onClose, onPosted }) {
       setGrantReady(true);
     } catch (err) {
       toast.error(getAudioApiError(err).message, { toastId: "audio-otp-error" });
-      setOtpKey((k) => k + 1); // clear and refocus the boxes
+      setOtpKey((k) => k + 1);
       setBusy(false);
       return;
     }

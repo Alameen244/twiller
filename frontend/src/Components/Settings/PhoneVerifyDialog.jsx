@@ -48,7 +48,7 @@ export default function PhoneVerifyDialog({ open, onClose }) {
 
   const handleResend = async () => {
     const ok = await handleSend();
-    if (ok) setOtpKey((k) => k + 1); // clear the boxes
+    if (ok) setOtpKey((k) => k + 1);
     return ok;
   };
 
@@ -61,7 +61,7 @@ export default function PhoneVerifyDialog({ open, onClose }) {
       onClose();
     } catch (e) {
       toast.error(getPhoneErrorMessage(e, t), { toastId: "phone-error" });
-      setOtpKey((k) => k + 1); // clear and refocus the boxes
+      setOtpKey((k) => k + 1);
     } finally {
       setBusy(false);
     }

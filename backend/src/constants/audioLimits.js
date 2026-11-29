@@ -1,14 +1,13 @@
-// Limits for audio tweets. Single source of truth for the backend.
 export const AUDIO_LIMITS = {
-  MAX_DURATION_SECONDS: 300, // 5 minutes
-  MAX_FILE_SIZE_BYTES: 100 * 1024 * 1024, // 100 MB
-  UPLOAD_GRANT_VALID_MINUTES: 15, // how long a verified OTP stays usable for one upload
+  MAX_DURATION_SECONDS: 300,
+  MAX_FILE_SIZE_BYTES: 100 * 1024 * 1024,
+  UPLOAD_GRANT_VALID_MINUTES: 15,
 };
 
-// MIME types we accept (compared without codec details, e.g. "audio/webm;codecs=opus" -> "audio/webm").
+// Base MIME types accepted (codecs param stripped before matching)
 export const ALLOWED_AUDIO_MIME_TYPES = [
   'audio/webm',
-  'video/webm', // some browsers label audio-only WebM this way
+  'video/webm', // some browsers tag audio-only WebM as video/webm
   'audio/ogg',
   'audio/mpeg',
   'audio/mp3',

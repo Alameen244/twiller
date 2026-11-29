@@ -26,7 +26,6 @@ const OtpInput = ({ length = 4, onOtpSubmit, disabled = false }) => {
   const [otp, setOtp] = useState(new Array(length).fill(""));
   const inputRefs = useRef([]);
 
-  // auto-focus first empty box on mount
   useEffect(() => {
     const firstEmpty = otp.indexOf("");
     const target = firstEmpty !== -1 ? firstEmpty : 0;
@@ -38,11 +37,9 @@ const OtpInput = ({ length = 4, onOtpSubmit, disabled = false }) => {
     if (isNaN(value)) return;
 
     const newOtp = [...otp];
-    // allow only last entered digit
     newOtp[index] = value.substring(value.length - 1);
     setOtp(newOtp);
 
-    // move to next EMPTY input if digit entered
     if (newOtp[index]) {
       const nextEmpty = newOtp.findIndex((v, i) => i > index && v === "");
       if (nextEmpty !== -1) {
@@ -55,12 +52,10 @@ const OtpInput = ({ length = 4, onOtpSubmit, disabled = false }) => {
   };
 
   const handleClick = (index) => {
-    // place cursor at end
     const input = inputRefs.current[index];
     const len = input.value.length;
     input.setSelectionRange(len, len);
 
-    // jump to first empty if clicking ahead
     if (index > 0 && !otp[index - 1]) {
       const firstEmpty = otp.indexOf("");
       inputRefs.current[firstEmpty].focus();
@@ -72,11 +67,9 @@ const OtpInput = ({ length = 4, onOtpSubmit, disabled = false }) => {
       e.preventDefault();
       const newOtp = [...otp];
       if (newOtp[index]) {
-        // clear current box regardless of cursor position
         newOtp[index] = "";
         setOtp(newOtp);
       } else if (index > 0) {
-        // move to previous and clear it
         newOtp[index - 1] = "";
         setOtp(newOtp);
         inputRefs.current[index - 1].focus();
@@ -95,7 +88,6 @@ const OtpInput = ({ length = 4, onOtpSubmit, disabled = false }) => {
     }
     setOtp(newOtp);
 
-    // focus last filled or last box
     const lastIndex = Math.min(pastedData.length - 1, length - 1);
     inputRefs.current[lastIndex].focus();
 

@@ -10,11 +10,6 @@ const RIBBONS = [
 
 const SPARK_INDICES = Array.from({ length: 24 }, (_, idx) => (idx + 0.5) / 24);
 
-/**
- * Lightweight 60fps harmonic signal-wave canvas for the 404 viewport.
- * Caps DPR at 2, pauses in background tabs, and renders a crisp static frame
- * when prefers-reduced-motion is enabled.
- */
 export default function WaveCanvas() {
   const canvasRef = useRef(null);
 
@@ -49,7 +44,6 @@ export default function WaveCanvas() {
     const drawFrame = (timeMs) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle atmospheric center glow anchored behind the focal horizon.
       const glowX = width * (0.5 + (pointerX - 0.5) * 0.08);
       const glowY = height * 0.44;
       const glow = ctx.createRadialGradient(
@@ -103,7 +97,6 @@ export default function WaveCanvas() {
 
       ctx.shadowBlur = 0;
 
-      // Ride sparse micro-nodes smoothly along the primary X-blue harmonic trace.
       const primary = RIBBONS[2];
       const pt = timeMs * primary.speed + primary.phase;
       const baseY = height * primary.yRatio;

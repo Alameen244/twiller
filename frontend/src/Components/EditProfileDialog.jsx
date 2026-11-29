@@ -39,7 +39,6 @@ export default function EditProfileDialog({ open, onClose }) {
     }
   }, [user, open]);
 
-  // Don't render until we have user data
   if (!user) return null;
 
   const field = (name, label, max, multi = false) => (

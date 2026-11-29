@@ -7,7 +7,6 @@ import pt from "./locales/pt.json";
 import zh from "./locales/zh.json";
 import fr from "./locales/fr.json";
 
-// Must match the backend list in constants/languages.js.
 export const SUPPORTED_LANGUAGES = [
   { code: "en", name: "English", nativeName: "English" },
   { code: "es", name: "Spanish", nativeName: "Español" },
@@ -22,7 +21,6 @@ export const LANGUAGE_STORAGE_KEY = "twitter-language";
 
 const codes = SUPPORTED_LANGUAGES.map((l) => l.code);
 
-// Logged-out pages use the last saved language. After login the backend value wins (see AuthContext).
 const readSavedLanguage = () => {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
@@ -43,7 +41,7 @@ i18n.use(initReactI18next).init({
   },
   lng: readSavedLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,
-  interpolation: { escapeValue: false }, // React already escapes
+  interpolation: { escapeValue: false },
 });
 
 const applyLanguage = (lng) => {
@@ -51,7 +49,6 @@ const applyLanguage = (lng) => {
   try {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
   } catch {
-    // storage blocked: the language still works for this session
   }
 };
 

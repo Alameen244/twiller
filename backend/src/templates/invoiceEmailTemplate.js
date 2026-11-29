@@ -24,15 +24,12 @@ const formatIstDate = (date) =>
     year: 'numeric',
   });
 
-/**
- * Generates { subject, html, text } for subscription invoices.
- */
 export const renderInvoiceEmail = ({
   name,
   invoiceNumber,
   planName,
   amountInr,
-  tweetLimit, // null = unlimited
+  tweetLimit,
   paymentId,
   orderId,
   paidAt,

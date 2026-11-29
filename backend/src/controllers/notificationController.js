@@ -4,8 +4,6 @@ import User from '../models/userModel.js';
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 
-// The email comes from the verified Firebase token. Without it we must not query,
-// because an undefined email would match any user.
 const findUserFromToken = async (req) => {
   const email = req.firebaseUser?.email;
   if (!email) return null;
@@ -14,7 +12,6 @@ const findUserFromToken = async (req) => {
     .select('_id notificationsEnabled');
 };
 
-// GET /api/v1/notifications?limit=50  -> newest first, plus unread count and the saved preference
 export const getNotifications = async (req, res) => {
   try {
     const user = await findUserFromToken(req);
@@ -43,7 +40,6 @@ export const getNotifications = async (req, res) => {
   }
 };
 
-// GET /api/v1/notifications/unread-count
 export const getUnreadCount = async (req, res) => {
   try {
     const user = await findUserFromToken(req);
@@ -60,7 +56,6 @@ export const getUnreadCount = async (req, res) => {
   }
 };
 
-// PATCH /api/v1/notifications/read-all
 export const markAllNotificationsRead = async (req, res) => {
   try {
     const user = await findUserFromToken(req);
@@ -77,7 +72,6 @@ export const markAllNotificationsRead = async (req, res) => {
   }
 };
 
-// PATCH /api/v1/notifications/preference   body: { "enabled": true | false }
 export const updateNotificationPreference = async (req, res) => {
   try {
     const { enabled } = req.body || {};

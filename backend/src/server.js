@@ -7,13 +7,10 @@ import app from './app.js';
 
 const port = process.env.PORT || 5000;
 
-// Initialize Cloudinary
 initiateCloudinary();
 
-// Connect to MongoDB
 connectDB();
 
-// Start server
 app.listen(port, () => {
   console.log(`🚀 Server running on port ${port}`);
 });

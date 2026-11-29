@@ -9,8 +9,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 
 const app = express();
 
-app.set('trust proxy', 1); // Render sits behind a proxy; needed so the rate limiter sees real client IPs
-// Middlewares
+app.set('trust proxy', 1); // behind Render's proxy so rate limiters see real client IPs
 
 app.use(cors({
     origin: (origin, callback) => {
@@ -33,7 +32,6 @@ app.use(cors({
 
 app.use(express.json());
 
-// Health check
 app.get('/', (req, res) => {
   res.send('Twiller backend is running successfully');
 });
@@ -46,7 +44,6 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Routes
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/tweets', tweetRoutes);
 app.use('/api/v1/comments', commentRoutes);

@@ -14,8 +14,6 @@ const extensionFor = (mime = "") => {
 
 const baseMime = (mime = "") => mime.split(";")[0].trim().toLowerCase();
 
-// Reads the duration in the browser. Returns null when the browser can't tell
-// (then the backend decides).
 const readDuration = (url) =>
   new Promise((resolve, reject) => {
     const probe = new Audio();
@@ -32,11 +30,6 @@ const readDuration = (url) =>
     probe.src = url;
   });
 
-/**
- * Records audio with the browser's MediaRecorder, or accepts an uploaded file.
- * `audio` is null or { file, url, durationSeconds, source: 'recorded' | 'uploaded' }.
- * Status: 'idle' | 'starting' | 'recording'.
- */
 const useAudioRecorder = () => {
   const [status, setStatus] = useState("idle");
   const [seconds, setSeconds] = useState(0);
@@ -73,7 +66,7 @@ const useAudioRecorder = () => {
   const reset = useCallback(() => {
     const recorder = recorderRef.current;
     if (recorder && recorder.state !== "inactive") {
-      recorder.onstop = null; // we are discarding, so don't build a file
+      recorder.onstop = null;
       recorder.stop();
     }
     recorderRef.current = null;
@@ -139,7 +132,7 @@ const useAudioRecorder = () => {
         const elapsed = (Date.now() - startedAt) / 1000;
         setSeconds(Math.min(Math.floor(elapsed), AUDIO_LIMITS.MAX_RECORD_SECONDS));
         if (elapsed >= AUDIO_LIMITS.MAX_RECORD_SECONDS && recorder.state === "recording") {
-          recorder.stop(); // auto-stop at the limit
+          recorder.stop();
         }
       }, 250);
     } catch (err) {
@@ -161,7 +154,6 @@ const useAudioRecorder = () => {
     if (recorder && recorder.state === "recording") recorder.stop();
   }, []);
 
-  // Accepts an uploaded file. Returns { ok, message }.
   const loadFile = useCallback(async (file) => {
     setError("");
     if (!file) return { ok: false, message: "No file selected." };
@@ -199,7 +191,6 @@ const useAudioRecorder = () => {
 
   const clearError = useCallback(() => setError(""), []);
 
-  // Release the microphone and the preview URL when the component goes away.
   useEffect(() => {
     return () => {
       const recorder = recorderRef.current;

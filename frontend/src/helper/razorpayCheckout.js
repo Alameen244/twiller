@@ -3,7 +3,6 @@ import { createOrderApi, verifyPaymentApi } from "../Apis/subscriptionApi";
 const CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 let scriptPromise = null;
 
-// Loads Razorpay's checkout.js once, only when a payment is started.
 const loadCheckoutScript = () => {
   if (window.Razorpay) return Promise.resolve();
   if (scriptPromise) return scriptPromise;
@@ -14,7 +13,7 @@ const loadCheckoutScript = () => {
     script.async = true;
     script.onload = () => resolve();
     script.onerror = () => {
-      scriptPromise = null; // allow a retry
+      scriptPromise = null;
       script.remove();
       reject(new Error("CHECKOUT_SCRIPT_FAILED"));
     };
@@ -25,9 +24,7 @@ const loadCheckoutScript = () => {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The user has already paid at this point, so a network hiccup or a sleeping
-// Render server must not lose the activation. Retry on network/5xx errors only.
-// This is safe: the backend verify endpoint is idempotent.
+// Payment is already captured here, so retry network/5xx errors safely (verify is idempotent)
 const verifyWithRetry = async (payload) => {
   const maxAttempts = 3;
   for (let attempt = 1; ; attempt++) {
@@ -42,22 +39,9 @@ const verifyWithRetry = async (payload) => {
   }
 };
 
-/**
- * Runs the whole payment flow for one plan.
- *
- * Resolves with one of:
- *   { status: "paid", data }                 -> plan activated (data = backend response)
- *   { status: "cancelled" }                  -> user closed the popup
- *   { status: "verify_failed", paymentId }   -> money was taken but confirmation failed
- * Rejects (use getCheckoutErrorMessage) when the order could not be created,
- * e.g. outside 10:00 AM - 11:00 AM IST.
- *
- * onPaymentFailed(message) is called when a payment attempt fails inside the
- * popup; the user can retry there, so the promise stays open.
- */
 export const startPlanCheckout = async ({ planId, prefill = {}, onPaymentFailed }) => {
   await loadCheckoutScript();
-  const order = await createOrderApi(planId); // the 10-11 AM IST rule is enforced here
+  const order = await createOrderApi(planId);
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -70,7 +54,7 @@ export const startPlanCheckout = async ({ planId, prefill = {}, onPaymentFailed 
 
     const options = {
       key: order.keyId,
-      amount: order.amount, // paise, from the backend
+      amount: order.amount,
       currency: order.currency,
       name: "Twiller",
       description: `${order.planName} plan - 30 days`,
@@ -101,7 +85,6 @@ export const startPlanCheckout = async ({ planId, prefill = {}, onPaymentFailed 
       },
     };
 
-    // Close the popup when the payment window ends (only when the backend sends a time).
     if (typeof order.secondsLeftInWindow === "number" && order.secondsLeftInWindow > 0) {
       options.timeout = order.secondsLeftInWindow;
     }
@@ -121,7 +104,6 @@ export const startPlanCheckout = async ({ planId, prefill = {}, onPaymentFailed 
   });
 };
 
-// Turns a rejected startPlanCheckout error into a message for a toast.
 export const getCheckoutErrorMessage = (err) => {
   if (err?.message === "CHECKOUT_SCRIPT_FAILED") {
     return "Could not load the payment window. Check your connection or ad blocker and try again.";
