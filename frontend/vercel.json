@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|favicon\\.svg|sw\\.js).*)",
       "destination": "/index.html"
     }
   ]

@@ -13,7 +13,7 @@ export const createUploadGrant = async (userId) => {
 
 export const hasUploadGrant = async (userId) =>
   Boolean(await AudioUploadGrant.exists({ user: userId, expiresAt: { $gt: new Date() } }));
-
+ 
 // Atomic delete ensures a grant can only be consumed once
 export const consumeUploadGrant = async (userId) => {
   const grant = await AudioUploadGrant.findOneAndDelete({

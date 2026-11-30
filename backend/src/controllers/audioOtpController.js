@@ -15,7 +15,7 @@ const OTP_FAIL_MESSAGES = {
   too_many_attempts: 'Too many wrong attempts. Request a new code.',
 };
 
-const findUserFromToken = async (req) => {
+const findUserFromToken = async (req) => { 
   const email = req.firebaseUser?.email;
   if (!email) return null;
   return User.findOne({ email }).collation({ locale: 'en', strength: 2 });
