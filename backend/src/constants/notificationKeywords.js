@@ -1,14 +1,15 @@
 export const NOTIFICATION_KEYWORDS = ["cricket", "science"];
 
-// Omit the "g" flag so repeated .test() calls don't keep stateful lastIndex
+// Letter-only boundaries catch _science_ / #SCIENCE / science2026 while ignoring "conscience"
 export const NOTIFICATION_KEYWORD_REGEX = new RegExp(
-  `\\b(${NOTIFICATION_KEYWORDS.join("|")})\\b`,
-  "i"
+  `(?<![\\p{L}])(${NOTIFICATION_KEYWORDS.join("|")})(?![\\p{L}])`,
+  "iu"
 );
 
 export const findNotificationKeyword = (text) => {
   if (typeof text !== "string" || !text) return null;
-  const match = text.match(NOTIFICATION_KEYWORD_REGEX);
+  const normalized = text.normalize("NFKC");
+  const match = normalized.match(NOTIFICATION_KEYWORD_REGEX);
   return match ? match[1].toLowerCase() : null;
 };
 

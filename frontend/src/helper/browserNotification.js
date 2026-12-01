@@ -11,7 +11,7 @@ export const getNotificationPermission = () =>
 
 let swRegistrationPromise = null;
 
-const getServiceWorkerRegistration = () => {
+export const ensureServiceWorkerRegistration = () => {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return Promise.resolve(null);
   }
@@ -27,7 +27,7 @@ const getServiceWorkerRegistration = () => {
 // Must run inside a click handler or browsers silently ignore the permission prompt
 export const requestNotificationPermission = async () => {
   if (!isBrowserNotificationSupported()) return "unsupported";
-  getServiceWorkerRegistration();
+  ensureServiceWorkerRegistration();
   if (window.Notification.permission !== "default") return window.Notification.permission;
   try {
     // Older Safari uses a callback and returns undefined
@@ -54,6 +54,23 @@ export const showNotificationPopup = async (notification) => {
   const tag = `twiller-${notification.tweet}`;
 
   if (getNotificationPermission() === "granted") {
+    const showViaServiceWorker = async () => {
+      const reg = await ensureServiceWorkerRegistration();
+      if (reg && "showNotification" in reg) {
+        await reg.showNotification(title, { body, tag, icon: "/favicon.svg" });
+        return true;
+      }
+      return false;
+    };
+
+    // Service Worker notifications deliver more reliably than window.Notification in hidden tabs
+    if (typeof document !== "undefined" && document.hidden) {
+      try {
+        if (await showViaServiceWorker()) return;
+      } catch {
+      }
+    }
+
     try {
       const popup = new window.Notification(title, { body, tag });
       popup.onclick = () => {
@@ -64,11 +81,7 @@ export const showNotificationPopup = async (notification) => {
     } catch {
       // Mobile Chrome blocks new Notification() and requires a service worker
       try {
-        const reg = await getServiceWorkerRegistration();
-        if (reg && "showNotification" in reg) {
-          await reg.showNotification(title, { body, tag, icon: "/favicon.svg" });
-          return;
-        }
+        if (await showViaServiceWorker()) return;
       } catch (swError) {
         console.error("Service worker notification failed, using toast instead", swError);
       }

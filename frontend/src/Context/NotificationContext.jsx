@@ -14,7 +14,10 @@ import {
   markAllNotificationsReadApi,
   updateNotificationPreferenceApi,
 } from "../Apis/notificationApi";
-import { showNotificationPopup } from "../helper/browserNotification";
+import {
+  ensureServiceWorkerRegistration,
+  showNotificationPopup,
+} from "../helper/browserNotification";
 
 const NotificationContext = createContext(null);
 
@@ -115,10 +118,59 @@ export function NotificationProvider({ children }) {
 
   useEffect(() => {
     if (!email || !enabled) return undefined;
-    const id = setInterval(() => {
-      fetchNotifications().catch((err) => console.error("Notification polling failed", err));
-    }, POLL_INTERVAL_MS);
-    return () => clearInterval(id);
+    ensureServiceWorkerRegistration();
+
+    let pollInFlight = false;
+    const pollNow = () => {
+      if (pollInFlight) return;
+      pollInFlight = true;
+      fetchNotifications()
+        .catch((err) => console.error("Notification polling failed", err))
+        .finally(() => {
+          pollInFlight = false;
+        });
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") pollNow();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", pollNow);
+
+    // Web Workers avoid Chrome's background-tab setInterval throttling
+    let worker = null;
+    let fallbackTimer = null;
+    try {
+      if (typeof Worker !== "undefined") {
+        worker = new Worker(
+          new URL("../workers/notificationPollWorker.js", import.meta.url),
+          { type: "module" }
+        );
+        worker.onmessage = () => pollNow();
+        worker.onerror = () => {
+          if (fallbackTimer === null) {
+            fallbackTimer = setInterval(pollNow, POLL_INTERVAL_MS);
+          }
+        };
+        worker.postMessage({ type: "start", intervalMs: POLL_INTERVAL_MS });
+      }
+    } catch {
+      worker = null;
+    }
+
+    if (!worker) {
+      fallbackTimer = setInterval(pollNow, POLL_INTERVAL_MS);
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", pollNow);
+      if (worker) {
+        worker.postMessage({ type: "stop" });
+        worker.terminate();
+      }
+      if (fallbackTimer !== null) clearInterval(fallbackTimer);
+    };
   }, [email, enabled, fetchNotifications]);
 
   const setNotificationsEnabled = useCallback(
