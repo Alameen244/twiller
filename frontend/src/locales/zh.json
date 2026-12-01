@@ -50,7 +50,7 @@
     "alreadyHaveAccount": "已有账号？",
     "signUp": "注册",
     "requiredFields": "请填写所有必填字段。",
-    "passwordMinLength": "密码长度必须至少为 6 位。"
+    "passwordMinLength": "密码长度必须至少为 8 位。"
   },
   "loginOtp": {
     "title": "验证您的身份",
@@ -71,7 +71,7 @@
     "invalidEmail": "请输入有效的邮箱地址。",
     "userDisabled": "此账号已被停用。请联系客服协助。",
     "emailInUse": "该邮箱已被注册，请尝试直接登录。",
-    "weakPassword": "密码强度太弱 — 请使用至少 6 位包含字母和数字的组合。",
+    "weakPassword": "密码强度太弱 — 请使用至少 8 位包含字母和数字的组合。",
     "operationNotAllowed": "此登录方式当前已禁用。请联系客服。",
     "tooManyRequests": "尝试次数过多，请稍候再试。",
     "networkFailed": "网络错误 — 请检查您的网络连接并重试。",

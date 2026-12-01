@@ -9,6 +9,7 @@ const ERROR_KEYS = {
 
   "auth/email-already-in-use": "emailInUse",
   "auth/weak-password": "weakPassword",
+  "auth/password-does-not-meet-requirements": "weakPassword",
   "auth/operation-not-allowed": "operationNotAllowed",
 
   "auth/too-many-requests": "tooManyRequests",
@@ -27,7 +28,7 @@ const DEFAULT_MESSAGES = {
   invalidEmail: "Please enter a valid email address.",
   userDisabled: "This account has been disabled. Contact support for help.",
   emailInUse: "An account with this email already exists. Try signing in instead.",
-  weakPassword: "Password is too weak — use at least 6 characters with a mix of letters and numbers.",
+  weakPassword: "Password is too weak — use at least 8 characters with a mix of letters and numbers.",
   operationNotAllowed: "This sign-in method is currently disabled. Please contact support.",
   tooManyRequests: "Too many attempts. Please wait a moment and try again.",
   networkFailed: "Network error — check your internet connection and try again.",

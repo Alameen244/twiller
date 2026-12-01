@@ -50,7 +50,7 @@
     "alreadyHaveAccount": "¿Ya tienes una cuenta?",
     "signUp": "Regístrate",
     "requiredFields": "Por favor completa todos los campos requeridos.",
-    "passwordMinLength": "La contraseña debe tener al menos 6 caracteres."
+    "passwordMinLength": "La contraseña debe tener al menos 8 caracteres."
   },
   "loginOtp": {
     "title": "Verifica que eres tú",
@@ -71,7 +71,7 @@
     "invalidEmail": "Por favor introduce un correo electrónico válido.",
     "userDisabled": "Esta cuenta ha sido desactivada. Contacta al soporte para ayuda.",
     "emailInUse": "Ya existe una cuenta con este correo electrónico. Intenta iniciar sesión.",
-    "weakPassword": "La contraseña es muy débil: usa al menos 6 caracteres con letras y números.",
+    "weakPassword": "La contraseña es muy débil: usa al menos 8 caracteres con letras y números.",
     "operationNotAllowed": "Este método de inicio de sesión está desactivado. Contacta a soporte.",
     "tooManyRequests": "Demasiados intentos. Por favor espera un momento e intenta de nuevo.",
     "networkFailed": "Error de red: verifica tu conexión a internet e intenta de nuevo.",

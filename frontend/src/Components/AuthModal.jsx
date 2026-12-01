@@ -80,7 +80,7 @@ export default function AuthModal({ open, onClose, initialMode = "login" }) {
       toast.warn(t("auth.requiredFields"));
       return;
     }
-    if (form.password.length < 6) {
+    if (mode === "signup" && form.password.length < 8) {
       toast.warn(t("auth.passwordMinLength"));
       return;
     }

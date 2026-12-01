@@ -50,7 +50,7 @@
     "alreadyHaveAccount": "Já tem uma conta?",
     "signUp": "Inscreva-se",
     "requiredFields": "Por favor, preencha todos os campos obrigatórios.",
-    "passwordMinLength": "A senha deve ter pelo menos 6 caracteres."
+    "passwordMinLength": "A senha deve ter pelo menos 8 caracteres."
   },
   "loginOtp": {
     "title": "Verifique sua identidade",
@@ -71,7 +71,7 @@
     "invalidEmail": "Por favor, insira um e-mail válido.",
     "userDisabled": "Esta conta foi desativada. Entre em contato com o suporte.",
     "emailInUse": "Já existe uma conta com este e-mail. Tente fazer login.",
-    "weakPassword": "Senha muito fraca — use pelo menos 6 caracteres com letras e números.",
+    "weakPassword": "Senha muito fraca — use pelo menos 8 caracteres com letras e números.",
     "operationNotAllowed": "Este método de login está desativado. Entre em contato com o suporte.",
     "tooManyRequests": "Muitas tentativas. Aguarde um momento e tente novamente.",
     "networkFailed": "Erro de rede — verifique sua conexão com a internet e tente novamente.",
