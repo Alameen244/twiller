@@ -14,11 +14,15 @@ const serializeUser = (user, req) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const existinguser = await User.findOne({ email: req.body.email }).collation(EMAIL_COLLATION);
+    const email = req.firebaseUser?.email;
+    if (!email) {
+      return res.status(400).send({ error: 'Verified Firebase email is required' });
+    }
+    const existinguser = await User.findOne({ email }).collation(EMAIL_COLLATION);
     if (existinguser) {
       return res.status(200).send(serializeUser(existinguser, req));
     }
-    const { username, displayName, avatar, email } = req.body;
+    const { username, displayName, avatar } = req.body;
     const newUser = new User({ username, displayName, avatar, email });
     await newUser.save();
     return res.status(201).send(serializeUser(newUser, req));

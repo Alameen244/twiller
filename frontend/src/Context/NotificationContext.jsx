@@ -11,12 +11,17 @@ import { auth } from "./firebase";
 import { useAuth } from "./AuthContext";
 import {
   getNotificationsApi,
+  getVapidPublicKeyApi,
   markAllNotificationsReadApi,
+  subscribePushApi,
+  unsubscribePushApi,
   updateNotificationPreferenceApi,
 } from "../Apis/notificationApi";
 import {
   ensureServiceWorkerRegistration,
   showNotificationPopup,
+  subscribeToWebPush,
+  unsubscribeFromWebPush,
 } from "../helper/browserNotification";
 
 const NotificationContext = createContext(null);
@@ -116,9 +121,24 @@ export function NotificationProvider({ children }) {
     };
   }, [email, fetchNotifications]);
 
+  const syncPushSubscription = useCallback(async () => {
+    try {
+      const subscription = await subscribeToWebPush(async () => {
+        const res = await getVapidPublicKeyApi();
+        return res?.publicKey || null;
+      });
+      if (subscription?.endpoint) {
+        await subscribePushApi(subscription);
+      }
+    } catch (err) {
+      console.error("Web Push subscription sync failed", err);
+    }
+  }, []);
+
   useEffect(() => {
     if (!email || !enabled) return undefined;
     ensureServiceWorkerRegistration();
+    syncPushSubscription();
 
     let pollInFlight = false;
     const pollNow = () => {
@@ -171,7 +191,7 @@ export function NotificationProvider({ children }) {
       }
       if (fallbackTimer !== null) clearInterval(fallbackTimer);
     };
-  }, [email, enabled, fetchNotifications]);
+  }, [email, enabled, fetchNotifications, syncPushSubscription]);
 
   const setNotificationsEnabled = useCallback(
     async (value) => {
@@ -179,10 +199,18 @@ export function NotificationProvider({ children }) {
       await updateNotificationPreferenceApi(value);
       if (value) {
         await fetchNotifications({ popup: false, resetBaseline: true });
+        syncPushSubscription();
+      } else {
+        try {
+          const endpoint = await unsubscribeFromWebPush();
+          if (endpoint) await unsubscribePushApi(endpoint);
+        } catch (err) {
+          console.error("Web Push unsubscribe failed", err);
+        }
       }
       setEnabled(value);
     },
-    [email, fetchNotifications]
+    [email, fetchNotifications, syncPushSubscription]
   );
 
   const markAllRead = useCallback(async () => {

@@ -1,6 +1,7 @@
 import Notification from '../models/notificationModel.js';
 import User from '../models/userModel.js';
 import { findNotificationKeyword } from '../constants/notificationKeywords.js';
+import { sendPushToUsers } from './webPushService.js';
 
 export const notifyKeywordTweet = async (tweet, author) => {
   try {
@@ -25,6 +26,18 @@ export const notifyKeywordTweet = async (tweet, author) => {
     }));
 
     await Notification.insertMany(docs, { ordered: false });
+    await sendPushToUsers(
+      recipients.map((recipient) => recipient._id),
+      {
+        title: `${authorName} posted about ${keyword}`,
+        body: tweet.content || '',
+        tag: `twiller-${tweet._id}`,
+        tweetId: String(tweet._id),
+        keyword,
+        authorName,
+        url: '/notifications',
+      }
+    );
     return docs.length;
   } catch (error) {
     console.error('notifyKeywordTweet failed:', error);

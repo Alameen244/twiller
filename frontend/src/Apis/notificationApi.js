@@ -12,3 +12,12 @@ export const markAllNotificationsReadApi = () =>
 
 export const updateNotificationPreferenceApi = (enabled) =>
   axiosInstance.patch(endpoints.notificationsPreference, { enabled }).then((r) => r.data);
+
+export const getVapidPublicKeyApi = () =>
+  axiosInstance.get(endpoints.notificationsVapidKey).then((r) => r.data);
+
+export const subscribePushApi = (subscription) =>
+  axiosInstance.post(endpoints.notificationsPushSubscribe, { subscription }).then((r) => r.data);
+
+export const unsubscribePushApi = (endpoint) =>
+  axiosInstance.post(endpoints.notificationsPushUnsubscribe, { endpoint }).then((r) => r.data);

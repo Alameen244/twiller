@@ -26,7 +26,7 @@ import { requestLanguageOtp, verifyLanguageOtp } from '../controllers/languageCo
 
 const router = express.Router();
 
-router.post('/register', registerLimiter, optionalFirebaseToken, registerUser);
+router.post('/register', registerLimiter, verifyFirebaseToken, registerUser);
 router.get('/loggedinuser', userReadLimiter, optionalFirebaseToken, getLoggedInUser);
 router.patch('/userupdate/:email', verifyFirebaseToken, userWriteLimiter, updateUser);
 router.post('/phone/send-otp', verifyFirebaseToken, mobileOtpRateLimiter, sendPhoneOtp);

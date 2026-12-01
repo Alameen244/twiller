@@ -1,5 +1,7 @@
 import Notification from '../models/notificationModel.js';
 import User from '../models/userModel.js';
+import PushSubscription from '../models/pushSubscriptionModel.js';
+import { getVapidPublicKey } from '../services/webPushService.js';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
@@ -87,5 +89,55 @@ export const updateNotificationPreference = async (req, res) => {
   } catch (err) {
     console.error('updateNotificationPreference failed:', err);
     return res.status(500).json({ message: 'Could not update the preference' });
+  }
+};
+
+export const getVapidKey = (_req, res) => {
+  return res.status(200).json({ publicKey: getVapidPublicKey() });
+};
+
+export const subscribePush = async (req, res) => {
+  try {
+    const subscription = req.body?.subscription || req.body;
+    const endpoint = typeof subscription?.endpoint === 'string' ? subscription.endpoint.trim() : '';
+    const p256dh = typeof subscription?.keys?.p256dh === 'string' ? subscription.keys.p256dh.trim() : '';
+    const auth = typeof subscription?.keys?.auth === 'string' ? subscription.keys.auth.trim() : '';
+
+    if (!endpoint.startsWith('https://') && !endpoint.startsWith('http://')) {
+      return res.status(400).json({ message: 'Valid push subscription endpoint is required' });
+    }
+    if (!p256dh || !auth) {
+      return res.status(400).json({ message: 'Push subscription keys are required' });
+    }
+
+    const user = await findUserFromToken(req);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    await PushSubscription.findOneAndUpdate(
+      { endpoint },
+      { $set: { user: user._id, endpoint, keys: { p256dh, auth } } },
+      { upsert: true, new: true }
+    );
+
+    return res.status(200).json({ message: 'Push subscription saved' });
+  } catch (err) {
+    console.error('subscribePush failed:', err);
+    return res.status(500).json({ message: 'Could not save push subscription' });
+  }
+};
+
+export const unsubscribePush = async (req, res) => {
+  try {
+    const user = await findUserFromToken(req);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    const endpoint = typeof req.body?.endpoint === 'string' ? req.body.endpoint.trim() : '';
+    const filter = endpoint ? { user: user._id, endpoint } : { user: user._id };
+    await PushSubscription.deleteMany(filter);
+
+    return res.status(200).json({ message: 'Push subscription removed' });
+  } catch (err) {
+    console.error('unsubscribePush failed:', err);
+    return res.status(500).json({ message: 'Could not remove push subscription' });
   }
 };

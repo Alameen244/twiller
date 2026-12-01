@@ -41,4 +41,7 @@ export const endpoints = {
   notificationsUnreadCount: '/api/v1/notifications/unread-count',
   notificationsReadAll: '/api/v1/notifications/read-all',
   notificationsPreference: '/api/v1/notifications/preference',
+  notificationsVapidKey: '/api/v1/notifications/vapid-public-key',
+  notificationsPushSubscribe: '/api/v1/notifications/push-subscribe',
+  notificationsPushUnsubscribe: '/api/v1/notifications/push-unsubscribe',
 };

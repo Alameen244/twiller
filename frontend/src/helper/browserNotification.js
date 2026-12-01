@@ -9,6 +9,13 @@ export const isBrowserNotificationSupported = () =>
 export const getNotificationPermission = () =>
   isBrowserNotificationSupported() ? window.Notification.permission : "unsupported";
 
+const urlBase64ToUint8Array = (base64String) => {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
+};
+
 let swRegistrationPromise = null;
 
 export const ensureServiceWorkerRegistration = () => {
@@ -22,6 +29,45 @@ export const ensureServiceWorkerRegistration = () => {
       .catch(() => null);
   }
   return swRegistrationPromise;
+};
+
+export const subscribeToWebPush = async (fetchPublicKey) => {
+  if (
+    !isBrowserNotificationSupported() ||
+    getNotificationPermission() !== "granted" ||
+    typeof window === "undefined" ||
+    !("PushManager" in window)
+  ) {
+    return null;
+  }
+
+  const reg = await ensureServiceWorkerRegistration();
+  if (!reg?.pushManager) return null;
+
+  const existing = await reg.pushManager.getSubscription();
+  if (existing) return existing.toJSON();
+
+  const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY?.trim() || (await fetchPublicKey?.());
+  if (!publicKey) return null;
+
+  const subscription = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(publicKey),
+  });
+  return subscription.toJSON();
+};
+
+export const unsubscribeFromWebPush = async () => {
+  if (typeof window === "undefined" || !("PushManager" in window)) return null;
+  const reg = await ensureServiceWorkerRegistration();
+  if (!reg?.pushManager) return null;
+
+  const existing = await reg.pushManager.getSubscription();
+  if (!existing) return null;
+
+  const endpoint = existing.endpoint;
+  await existing.unsubscribe().catch(() => {});
+  return endpoint;
 };
 
 // Must run inside a click handler or browsers silently ignore the permission prompt
