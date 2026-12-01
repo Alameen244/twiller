@@ -4,7 +4,8 @@
     "save": "保存",
     "verify": "验证",
     "loading": "加载中...",
-    "back": "返回"
+    "back": "返回",
+    "retry": "重试"
   },
   "language": {
     "title": "语言",
@@ -198,7 +199,8 @@
     "tweetsLeft": "剩余 {{count}} 条推文",
     "tweetsLeft_plural": "剩余 {{count}} 条推文",
     "validUntil": "有效期至 {{date}}",
-    "viewPlans": "查看方案"
+    "viewPlans": "查看方案",
+    "couldNotLoad": "无法加载用量"
   },
   "settings": {
     "title": "设置",

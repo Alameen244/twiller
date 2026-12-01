@@ -4,7 +4,8 @@
     "save": "Guardar",
     "verify": "Verificar",
     "loading": "Cargando...",
-    "back": "Atrás"
+    "back": "Atrás",
+    "retry": "Reintentar"
   },
   "language": {
     "title": "Idioma",
@@ -198,7 +199,8 @@
     "tweetsLeft": "Queda {{count}} tweet",
     "tweetsLeft_plural": "Quedan {{count}} tweets",
     "validUntil": "Válido hasta el {{date}}",
-    "viewPlans": "Ver planes"
+    "viewPlans": "Ver planes",
+    "couldNotLoad": "No se pudo cargar el uso"
   },
   "settings": {
     "title": "Configuración",

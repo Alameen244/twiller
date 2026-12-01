@@ -4,7 +4,8 @@
     "save": "सहेजें",
     "verify": "सत्यापित करें",
     "loading": "लोड हो रहा है...",
-    "back": "वापस"
+    "back": "वापस",
+    "retry": "पुनः प्रयास करें"
   },
   "language": {
     "title": "भाषा",
@@ -198,7 +199,8 @@
     "tweetsLeft": "{{count}} ट्वीट शेष",
     "tweetsLeft_plural": "{{count}} ट्वीट शेष",
     "validUntil": "{{date}} तक मान्य",
-    "viewPlans": "प्लान देखें"
+    "viewPlans": "प्लान देखें",
+    "couldNotLoad": "उपयोग लोड नहीं हो सका"
   },
   "settings": {
     "title": "सेटिंग्स",

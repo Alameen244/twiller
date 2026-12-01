@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Box, Dialog, Stack, Typography } from "@mui/material";
+import { Box, Button, Dialog, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 import { getMySubscriptionApi, getPlansApi } from "../Apis/subscriptionApi";
 import {
   startPlanCheckout,
@@ -37,21 +38,30 @@ export default function PlansPage({ open = true, onClose }) {
   };
 
   const loadAll = useCallback(async () => {
+    setLoading(true);
     try {
-      const [plansData, subData] = await Promise.all([
+      const [plansRes, subRes] = await Promise.allSettled([
         getPlansApi(),
         getMySubscriptionApi(),
       ]);
-      setPlans(plansData.plans);
-      setPaymentWindow(plansData.paymentWindow);
-      setMySub(subData);
-    } catch (err) {
-      console.error(err);
-      toast.error(t("plans.couldNotLoad"));
+
+      if (plansRes.status === "fulfilled") {
+        setPlans(plansRes.value.plans || []);
+        setPaymentWindow(plansRes.value.paymentWindow || null);
+      } else {
+        console.error(plansRes.reason);
+        toast.error(i18n.t("plans.couldNotLoad"));
+      }
+
+      if (subRes.status === "fulfilled") {
+        setMySub(subRes.value);
+      } else {
+        console.error(subRes.reason);
+      }
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     loadAll();
@@ -126,6 +136,25 @@ export default function PlansPage({ open = true, onClose }) {
             {t("plans.loadingPlans")}
           </Typography>
         </Box>
+      ) : plans.length === 0 ? (
+        <Box textAlign="center" py={6}>
+          <Typography color="text.secondary" mb={2}>
+            {t("plans.couldNotLoad")}
+          </Typography>
+          <Button
+            variant="outlined"
+            onClick={loadAll}
+            sx={{
+              borderRadius: 99,
+              textTransform: "none",
+              fontWeight: 700,
+              color: "#1d9bf0",
+              borderColor: "#536471",
+            }}
+          >
+            {t("common.retry")}
+          </Button>
+        </Box>
       ) : (
         <>
           <Stack
@@ -133,10 +162,12 @@ export default function PlansPage({ open = true, onClose }) {
             spacing={2}
             sx={{ mb: 3 }}
           >
-            <PaymentWindowNotice
-              isOpenNow={isOpenNow}
-              label={paymentWindow?.label}
-            />
+            {paymentWindow && (
+              <PaymentWindowNotice
+                isOpenNow={isOpenNow}
+                label={paymentWindow.label}
+              />
+            )}
             <CurrentPlanSummary mySub={mySub} />
           </Stack>
 
@@ -163,14 +194,16 @@ export default function PlansPage({ open = true, onClose }) {
             ))}
           </Box>
 
-          <Typography
-            fontSize={12}
-            color="#71767b"
-            textAlign="center"
-            sx={{ mt: 3, lineHeight: 1.6 }}
-          >
-            {t("plans.footerNotice", { label: paymentWindow?.label })}
-          </Typography>
+          {paymentWindow?.label && (
+            <Typography
+              fontSize={12}
+              color="#71767b"
+              textAlign="center"
+              sx={{ mt: 3, lineHeight: 1.6 }}
+            >
+              {t("plans.footerNotice", { label: paymentWindow.label })}
+            </Typography>
+          )}
         </>
       )}
     </Dialog>

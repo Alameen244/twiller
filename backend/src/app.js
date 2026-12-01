@@ -10,6 +10,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 const app = express();
 
 app.set('trust proxy', 1); // behind Render's proxy so rate limiters see real client IPs
+app.set('etag', false); // avoid 304/stale-cache issues on dynamic JSON endpoints
 
 app.use(cors({
     origin: (origin, callback) => {
@@ -44,11 +45,22 @@ app.get('/health', (req, res) => {
   });
 });
 
+app.use('/api', (_req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  next();
+});
+
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/tweets', tweetRoutes);
 app.use('/api/v1/comments', commentRoutes);
 app.use('/api/v1/image', imageRoutes);
 app.use('/api/v1/subscriptions', subscriptionRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
+
+app.use((err, _req, res, _next) => {
+  if (res.headersSent) return;
+  const status = err.message?.startsWith('CORS blocked:') ? 403 : err.status || 500;
+  res.status(status).json({ message: err.message || 'Internal server error' });
+});
 
 export default app;

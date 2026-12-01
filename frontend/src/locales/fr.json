@@ -4,7 +4,8 @@
     "save": "Enregistrer",
     "verify": "Vérifier",
     "loading": "Chargement...",
-    "back": "Retour"
+    "back": "Retour",
+    "retry": "Réessayer"
   },
   "language": {
     "title": "Langue",
@@ -198,7 +199,8 @@
     "tweetsLeft": "{{count}} tweet restant",
     "tweetsLeft_plural": "{{count}} tweets restants",
     "validUntil": "Valide jusqu'au {{date}}",
-    "viewPlans": "Voir les forfaits"
+    "viewPlans": "Voir les forfaits",
+    "couldNotLoad": "Impossible de charger l'utilisation"
   },
   "settings": {
     "title": "Paramètres",

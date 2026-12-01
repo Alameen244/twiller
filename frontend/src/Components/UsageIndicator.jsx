@@ -87,13 +87,25 @@ export default function UsageIndicator({ refreshKey = 0 }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [sub, setSub] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
 
   const load = useCallback(() => {
     getMySubscriptionApi()
-      .then(setSub)
-      .catch(() => {});
+      .then((data) => {
+        setSub(data);
+        setLoadError(false);
+      })
+      .catch(() => setLoadError(true))
+      .finally(() => setLoading(false));
   }, []);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setLoadError(false);
+    load();
+  };
 
   useEffect(() => {
     load();
@@ -347,7 +359,11 @@ export default function UsageIndicator({ refreshKey = 0 }) {
             </Box>
 
             <Typography fontWeight={800} fontSize={16}>
-              {sub?.planName ? t("usage.planTitle", { plan: sub.planName }) : t("common.loading")}
+              {sub?.planName
+                ? t("usage.planTitle", { plan: sub.planName })
+                : loadError && !loading
+                ? t("usage.couldNotLoad")
+                : t("common.loading")}
             </Typography>
             <Typography
               fontSize={13}
@@ -361,6 +377,24 @@ export default function UsageIndicator({ refreshKey = 0 }) {
               </Typography>
             )}
 
+            {!sub && loadError && (
+              <Button
+                fullWidth
+                variant="text"
+                disabled={loading}
+                onClick={handleRetry}
+                sx={{
+                  mt: 1.5,
+                  borderRadius: 99,
+                  textTransform: "none",
+                  fontWeight: 700,
+                  color: "#1d9bf0",
+                }}
+              >
+                {t("common.retry")}
+              </Button>
+            )}
+
             <Button
               fullWidth
               variant="outlined"
@@ -369,7 +403,7 @@ export default function UsageIndicator({ refreshKey = 0 }) {
                 navigate("/plans");
               }}
               sx={{
-                mt: 2,
+                mt: !sub && loadError ? 0.5 : 2,
                 borderRadius: 99,
                 textTransform: "none",
                 fontWeight: 700,

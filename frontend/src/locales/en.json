@@ -4,7 +4,8 @@
     "save": "Save",
     "verify": "Verify",
     "loading": "Loading...",
-    "back": "Back"
+    "back": "Back",
+    "retry": "Retry"
   },
   "language": {
     "title": "Language",
@@ -198,7 +199,8 @@
     "tweetsLeft": "{{count}} tweet left",
     "tweetsLeft_plural": "{{count}} tweets left",
     "validUntil": "Valid until {{date}}",
-    "viewPlans": "View plans"
+    "viewPlans": "View plans",
+    "couldNotLoad": "Could not load usage"
   },
   "settings": {
     "title": "Settings",
