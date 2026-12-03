@@ -1,5 +1,152 @@
-# twiller
-social media platform
+# Twiller
+
+A full-stack social media web application inspired by X (Twitter), built with React, Vite, Express 5, MongoDB, and Firebase Authentication.
+
+**Live App:** https://twillerr.vercel.app/
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, Vite 8, Material UI (MUI v7), React Router v7, Axios, `i18next`, `react-toastify` |
+| **Backend** | Node.js, Express 5, Mongoose (MongoDB Atlas), Multer, `express-rate-limit`, `ua-parser-js` |
+| **Auth & Security** | Firebase Authentication + Firebase Admin SDK, HMAC-SHA256 OTP hashing |
+| **Integrations** | **Razorpay** (subscriptions), **Brevo API** (transactional emails), **Twilio Verify** (SMS OTP), **Cloudinary** (images & audio), **Google Gemini API** (post/comment translation), **Web Push / VAPID** (`web-push`) |
+
+---
+
+## Features Overview
+
+- **[Account Recovery (Forgot Password)](#account-recovery-forgot-password):** Dedicated `/forgot-password` flow via Email or SMS OTP, capped at 1 reset per IST day, with a cryptographic letters-only password generator.
+- **[Login Security & History](#login-security-and-login-history):** Tracks browser, OS, device category (`desktop`, `laptop`, `mobile`), and IP; enforces email OTP on Google Chrome, instant access on Microsoft Edge, and a `10:00 AM – 1:00 PM IST` mobile login window.
+- **[Subscription Plans & Tweet Quotas](#subscription-plans-razorpay):** Tiered limits (Free `1`, Bronze `3`, Silver `5`, Gold `Unlimited`), Razorpay checkout (`10:00 AM – 11:00 AM IST` window), signature verification, and Brevo email invoices.
+- **[Audio Tweets](#audio-tweets):** In-browser recording or audio upload gated by email OTP, capped at `5 minutes` and `100 MB` on Cloudinary, open `2:00 PM – 7:00 PM IST`.
+- **[Multi-Language & AI Translation](#multi-language-support--post-translation):** Full UI & post/comment translation in 6 languages (`en`, `es`, `hi`, `pt`, `zh`, `fr`), verified by Email OTP for French and SMS OTP for others, cached 30 days in MongoDB.
+- **[Keyword Notifications](#keyword-notifications-browser-notification-api):** Browser Notification API + VAPID Web Push (`/sw.js`) for background/mobile alerts whenever tweets mention `cricket` or `science`.
+
+---
+
+## Project Structure
+
+```text
+twiller/
+├── backend/    # Express 5 REST API, MongoDB models, services & middleware
+└── frontend/   # React + Vite SPA, i18n locale bundles & Service Worker
+```
+
+---
+
+## Getting Started (Local Development)
+
+### Prerequisites
+- Node.js `v20+` and `npm`
+- MongoDB Atlas connection string
+- Firebase project (Client config + Admin service account)
+- API keys for Brevo, Twilio Verify, Cloudinary, Razorpay (test mode), and Gemini
+
+### 1. Clone the Repository
+```bash
+git clone <your-repo-url>
+cd twiller
+```
+
+### 2. Backend Setup
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env`:
+```env
+PORT=5000
+MONGODB_URL=your_mongodb_connection_string
+ALLOWED_ORIGIN=http://localhost:5180
+
+# Firebase Admin SDK
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_CLIENT_EMAIL=your_client_email
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# Brevo & OTP Security
+BREVO_API_KEY=your_brevo_api_key
+BREVO_SENDER_EMAIL=your_verified_sender_email
+BREVO_SENDER_NAME=Twiller
+OTP_HMAC_SECRET=your_random_hex_secret
+
+# Twilio Verify (SMS OTP)
+TWILIO_ACCOUNT_SID=your_twilio_sid
+TWILIO_AUTH_TOKEN=your_twilio_auth_token
+TWILIO_VERIFY_SERVICE_SID=your_verify_service_sid
+
+# Razorpay (Test Mode)
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxx
+RAZORPAY_KEY_SECRET=your_razorpay_secret
+
+# Gemini Translation
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash-lite
+
+# Web Push (generate via: npx web-push generate-vapid-keys)
+VAPID_PUBLIC_KEY=your_vapid_public_key
+VAPID_PRIVATE_KEY=your_vapid_private_key
+VAPID_SUBJECT=mailto:your_email@example.com
+
+# Optional: skip IST time windows in local dev (ignored in NODE_ENV=production)
+BYPASS_TIME_WINDOWS=true
+```
+
+Start the backend server:
+```bash
+npm run dev
+```
+The API runs on `http://localhost:5000` (health check at `GET /health`).
+
+### 3. Frontend Setup
+Open a new terminal:
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+```env
+VITE_BACKEND_URL=http://localhost:5000/
+
+VITE_FIREBASE_API_KEY=your_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_bucket
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+
+VITE_VAPID_PUBLIC_KEY=your_vapid_public_key
+```
+
+Start the frontend dev server:
+```bash
+npm run dev
+```
+The app opens on `http://localhost:5180` (with `/api` proxied to `http://localhost:5000`).
+
+---
+
+## Testing Notes (Live Site: https://twillerr.vercel.app/)
+- **IST Time Windows (Enforced in Production):**
+  - Mobile Login: `10:00 AM – 1:00 PM IST`
+  - Subscription Payments: `10:00 AM – 11:00 AM IST`
+  - Audio Tweet Uploads: `2:00 PM – 7:00 PM IST`
+- **Twilio SMS OTP:** Runs on Twilio trial credits, so SMS OTPs are delivered only to Twilio-verified numbers.
+- **Razorpay Checkout (Test Mode):** Use UPI `success@razorpay`, Netbanking, or Razorpay test cards during the payment window.
+- **Browser Auth Rules:** Signing in on Google Chrome prompts for Email OTP; Microsoft Edge signs in directly without OTP.
+
+---
 
 
 

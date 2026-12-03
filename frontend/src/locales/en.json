@@ -397,6 +397,7 @@
     "auth/requires-recent-login": "Please log out and log in again, then retry.",
     "auth/captcha-check-failed": "Captcha check failed. Please try again.",
     "PHONE_NOT_VERIFIED": "Please register and verify your mobile number in Settings > Your account > Account information before switching to this language.",
+    "TWILIO_UNVERIFIED_NUMBER": "This app uses Twilio trial credits, so SMS OTPs can only be sent to Twilio-verified numbers. Please enter a verified number to receive the OTP.",
     "default": "Something went wrong."
   },
   "notFound": {

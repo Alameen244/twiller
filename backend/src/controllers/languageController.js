@@ -1,5 +1,5 @@
 import User from '../models/userModel.js';
-import { verifyService } from '../config/twilio.js';
+import { verifyService, TWILIO_UNVERIFIED_RESPONSE } from '../config/twilio.js';
 import { OTP_PURPOSES } from '../constants/otpPurposes.js';
 import {
   OTP_CHANNELS,
@@ -89,11 +89,7 @@ export const requestLanguageOtp = async (req, res) => {
       return res.status(502).json({ message: 'Could not send the email. Try again later.' });
     }
     if (Number(err.code) === 21608) {
-      return res.status(403).json({
-        code: 'TWILIO_UNVERIFIED_NUMBER',
-        message:
-          'This phone number is not verified in the Twilio Trial account. Please use a verified demo number.',
-      });
+      return res.status(403).json(TWILIO_UNVERIFIED_RESPONSE);
     }
     if (err.status === 429) {
       return res.status(429).json({ message: 'Too many attempts. Try again later.' });

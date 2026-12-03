@@ -79,7 +79,7 @@ export const updateUser = async (req, res) => {
     return res.status(400).send({ error: error.message });
   }
 };
-import { verifyService } from '../config/twilio.js';
+import { verifyService, TWILIO_UNVERIFIED_RESPONSE } from '../config/twilio.js';
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 
@@ -95,12 +95,8 @@ export const sendPhoneOtp = async (req, res) => {
     await verifyService.verifications.create({ to: phoneNumber, channel: 'sms' });
     return res.status(200).json({ message: 'OTP sent' });
   } catch (err) {
-     if (Number(err.code) === 21608) {
-      return res.status(403).json({
-        code: 'TWILIO_UNVERIFIED_NUMBER',
-        message:
-          'This phone number is not verified in the Twilio Trial account. Please use a verified demo number.',
-      });
+    if (Number(err.code) === 21608) {
+      return res.status(403).json(TWILIO_UNVERIFIED_RESPONSE);
     }
     const status = err.status === 429 ? 429 : 500;
     return res.status(status).json({

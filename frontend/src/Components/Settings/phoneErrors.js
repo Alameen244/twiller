@@ -7,6 +7,8 @@ const MESSAGES = {
   "auth/provider-already-linked": "A phone number is already linked to this account.",
   "auth/requires-recent-login": "Please log out and log in again, then retry.",
   "auth/captcha-check-failed": "Captcha check failed. Please try again.",
+  TWILIO_UNVERIFIED_NUMBER:
+    "This app uses Twilio trial credits, so SMS OTPs can only be sent to Twilio-verified numbers. Please enter a verified number to receive the OTP.",
 };
 
 export const getPhoneErrorMessage = (e, t) => {

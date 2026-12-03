@@ -1,7 +1,7 @@
 import User from '../models/userModel.js';
 import PasswordReset from '../models/passwordResetModel.js';
 import { adminAuth } from '../config/firebaseAdmin.js';
-import { verifyService } from '../config/twilio.js';
+import { verifyService, TWILIO_UNVERIFIED_RESPONSE } from '../config/twilio.js';
 import { getISTDayKey } from '../utils/istDate.js';
 import { createEmailOtp, verifyEmailOtp, OTP_TTL_MINUTES } from '../services/otpService.js';
 import { sendPasswordResetOtpEmail } from '../services/emailService.js';
@@ -79,11 +79,7 @@ export const forgotPasswordRequest = async (req, res) => {
     return res.status(200).json({ message: 'OTP sent' });
   } catch (err) {
     if (Number(err.code) === 21608) {
-      return res.status(403).json({
-        code: 'TWILIO_UNVERIFIED_NUMBER',
-        message:
-          'This phone number is not verified in the Twilio Trial account. Please use a verified demo number.',
-      });
+      return res.status(403).json(TWILIO_UNVERIFIED_RESPONSE);
     }
     if (err.message === 'EMAIL_SEND_FAILED') {
       return res.status(502).json({ message: 'Could not send the email. Try again later.' });

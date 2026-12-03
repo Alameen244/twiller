@@ -397,6 +397,7 @@
     "auth/requires-recent-login": "请重新登录后再试。",
     "auth/captcha-check-failed": "验证码检查失败，请重试。",
     "PHONE_NOT_VERIFIED": "切换到此语言前，请先在“设置 > 您的账号 > 账号信息”中注册并验证您的手机号码。",
+    "TWILIO_UNVERIFIED_NUMBER": "本应用使用 Twilio 试用额度，因此短信验证码（OTP）仅能发送至已在 Twilio 验证的手机号。请输入已验证的手机号以接收验证码。",
     "default": "出现错误，请稍后再试。"
   },
   "notFound": {

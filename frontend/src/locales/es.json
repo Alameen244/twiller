@@ -397,6 +397,7 @@
     "auth/requires-recent-login": "Por favor cierra sesión y vuelve a iniciar sesión, luego intenta nuevamente.",
     "auth/captcha-check-failed": "Falló la verificación captcha. Por favor intenta de nuevo.",
     "PHONE_NOT_VERIFIED": "Por favor, registra y verifica tu número de teléfono en Ajustes > Tu cuenta > Información de la cuenta antes de cambiar a este idioma.",
+    "TWILIO_UNVERIFIED_NUMBER": "Esta aplicación utiliza créditos de prueba de Twilio, por lo que los códigos OTP por SMS solo se envían a números verificados en Twilio. Usa un número verificado para recibir el código.",
     "default": "Algo salió mal."
   },
   "notFound": {
